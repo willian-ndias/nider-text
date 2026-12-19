@@ -2690,3 +2690,21 @@ preview	Title	Ukázka
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	Zadejte velikost v libovolné jednotce, například 5 cm nebo 300 px. Druhá strana se přizpůsobí, takže obrázek zachová své proporce.
 
 	Import…	Importovat…
+	Go to Header	Přejít na záhlaví
+	Go to Footer	Přejít na zápatí
+	Header from Top	Záhlaví od horního okraje
+	Footer from Bottom	Zápatí od dolního okraje
+	Document Info	Informace o dokumentu
+	Show Styles Panel	Zobrazit panel stylů
+	Hide Styles Panel	Sbalit panel stylů
+	saved automatically	uloženo automaticky
+	Continue from Previous Section	Pokračovat z předchozí sekce
+	Start at 1	Začít od 1
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Verze {version}
+	Text editor and book layout.	Textový editor a sazba knih.
+	Researcher needs an online service; WordCraft keeps your documents offline.	Výzkumník potřebuje online službu; WordCraft uchovává dokumenty offline.
+	charts and diagrams can't be moved or resized yet	grafy a diagramy zatím nelze přesouvat ani měnit jejich velikost
+	drop caps can't go in a table	iniciála nemůže být v tabulce
+	page and section breaks go in the main text, not in a header or footer	zalomení stránky a oddílu patří do hlavního textu, ne do záhlaví nebo zápatí
+	a section break can't go in a table or text box; put the caret in the text outside it	zalomení oddílu nelze vložit do tabulky ani textového pole; umístěte kurzor do textu mimo ně

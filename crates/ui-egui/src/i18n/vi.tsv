@@ -2738,3 +2738,21 @@ template	Letter	Thư
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	Nhập kích thước theo đơn vị bất kỳ, ví dụ 5 cm hoặc 300 px. Cạnh còn lại thay đổi theo, nên ảnh giữ nguyên tỷ lệ.
 
 	Import…	Nhập…
+	Go to Header	Đến đầu trang
+	Go to Footer	Đến chân trang
+	Header from Top	Đầu trang cách mép trên
+	Footer from Bottom	Chân trang cách mép dưới
+	Document Info	Thông tin tài liệu
+	Show Styles Panel	Hiện ngăn kiểu
+	Hide Styles Panel	Thu gọn ngăn kiểu
+	saved automatically	đã tự động lưu
+	Continue from Previous Section	Tiếp tục từ phần trước
+	Start at 1	Bắt đầu từ 1
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Phiên bản {version}
+	Text editor and book layout.	Trình soạn thảo văn bản và dàn trang sách.
+	Researcher needs an online service; WordCraft keeps your documents offline.	Trình nghiên cứu cần dịch vụ trực tuyến; WordCraft giữ tài liệu của bạn ngoại tuyến.
+	charts and diagrams can't be moved or resized yet	biểu đồ và sơ đồ chưa thể di chuyển hoặc đổi kích thước
+	drop caps can't go in a table	chữ cái lớn đầu đoạn không thể đặt trong bảng
+	page and section breaks go in the main text, not in a header or footer	ngắt trang và ngắt phần nằm trong văn bản chính, không phải trong đầu trang hay chân trang
+	a section break can't go in a table or text box; put the caret in the text outside it	không thể đặt ngắt phần trong bảng hoặc hộp văn bản; hãy đặt con trỏ vào văn bản bên ngoài

@@ -3127,6 +3127,10 @@ fn context_menu(app: &mut WordApp, ui: &mut Ui) {
     item(ui, app, "Cut", "edit.cut", json!({}));
     item(ui, app, "Copy", "edit.copy", json!({}));
     item(ui, app, "Paste", "edit.paste", json!({}));
+    // How to paste, chosen before pasting: the ribbon's Paste menu, item for item.
+    item(ui, app, "Keep Text Only", "edit.pasteText", json!({}));
+    item(ui, app, "Merge Formatting", "edit.pasteMerge", json!({}));
+    item(ui, app, "Paste Special…", "edit.pasteSpecial", json!({}));
     ui.separator();
     if let Some(syn) = app.canvas.context_synonyms.clone().and_then(|v| v.as_array().cloned()).filter(|a| !a.is_empty()) {
         ui.menu_button(tl!("Synonyms"), |ui| {
@@ -5597,7 +5601,7 @@ mod tests {
 
     fn drawn_rulers(ctx: &egui::Context, a: &mut WordApp, t: &mut f64) -> DrawnRulers {
         *t += 1.0 / 60.0;
-        let screen = Rect::from_min_size(Pos2::ZERO, vec2(1440.0, 900.0));
+        let screen = Rect::from_min_size(Pos2::ZERO, vec2(1440.0, 1000.0));
         let input = egui::RawInput { time: Some(*t), screen_rect: Some(screen), ..Default::default() };
         let out = ctx.run_ui(input, |ui| {
             a.logic(ui.ctx());

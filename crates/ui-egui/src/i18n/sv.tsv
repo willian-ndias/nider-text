@@ -2713,3 +2713,21 @@ preview	Title	Titel
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	Skriv en storlek i valfri enhet, till exempel 5 cm eller 300 px. Den andra sidan följer med, så att bilden behåller sina proportioner.
 
 	Import…	Importera…
+	Go to Header	Gå till sidhuvud
+	Go to Footer	Gå till sidfot
+	Header from Top	Sidhuvud från överkanten
+	Footer from Bottom	Sidfot från nederkanten
+	Document Info	Dokumentinfo
+	Show Styles Panel	Visa stilpanelen
+	Hide Styles Panel	Dölj stilpanelen
+	saved automatically	sparat automatiskt
+	Continue from Previous Section	Fortsätt från föregående avsnitt
+	Start at 1	Börja på 1
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Version {version}
+	Text editor and book layout.	Textredigerare och bokombrytning.
+	Researcher needs an online service; WordCraft keeps your documents offline.	Forskaren kräver en onlinetjänst; WordCraft håller dina dokument offline.
+	charts and diagrams can't be moved or resized yet	diagram och figurer kan ännu inte flyttas eller ändras i storlek
+	drop caps can't go in a table	en anfang kan inte placeras i en tabell
+	page and section breaks go in the main text, not in a header or footer	sid- och avsnittsbrytningar hör till huvudtexten, inte till sidhuvud eller sidfot
+	a section break can't go in a table or text box; put the caret in the text outside it	en avsnittsbrytning kan inte placeras i en tabell eller textruta; placera markören i texten utanför

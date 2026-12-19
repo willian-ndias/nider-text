@@ -951,6 +951,16 @@ pub fn font_matches(query: &str, items: &[String]) -> Vec<usize> {
     exact
 }
 
+/// The first entry starting with `typed`, ignoring case: where a font list jumps to as letters are
+/// typed with it open.
+pub fn type_ahead_match(typed: &str, items: &[String]) -> Option<usize> {
+    let q = typed.trim_start().to_lowercase();
+    if q.is_empty() {
+        return None;
+    }
+    items.iter().position(|it| it.to_lowercase().starts_with(&q))
+}
+
 /// Width of a combo arrow's border, the field's own (the theme's input border is 1 pt).
 const ARROW_BORDER: f32 = 1.0;
 
@@ -1093,7 +1103,45 @@ fn combo_impl(
         egui::Popup::menu(&aresp).anchor(resp.rect.union(ar)).close_behavior(close).show(|ui| {
             let item = |k: usize| items.get(k);
             let row = |k: usize| section_row(k, recent, &item);
-            if let Some(v) = list_rows(ui, width, current, section_rows(recent.len(), items.len()), &row, None, None, preview).0 {
+            // Type-ahead (font list): typing letters with the list open jumps to the first family
+            // starting with them, marks it and scrolls it into view; Enter picks it.
+            let (mut lit, mut scroll) = (None, None);
+            let ta_id = search_id.with("typeahead");
+            let mut ta: (String, f64, f32, f32) = if search { ui.data_mut(|d| d.get_temp(ta_id)).unwrap_or_default() } else { Default::default() };
+            if search {
+                let now = ui.input(|i| i.time);
+                let typed: String =
+                    ui.input(|i| i.events.iter().filter_map(|e| if let egui::Event::Text(t) = e { Some(t.as_str()) } else { None }).collect());
+                let typed = typed.trim_matches(|c: char| c.is_control()).to_string();
+                let fresh = !typed.is_empty();
+                if fresh {
+                    if now - ta.1 > 1.2 {
+                        ta.0.clear();
+                    }
+                    ta.0.push_str(&typed);
+                    ta.1 = now;
+                }
+                if !ta.0.is_empty()
+                    && now - ta.1 <= 6.0
+                    && let Some(i) = type_ahead_match(&ta.0, items)
+                {
+                    lit = Some(highlight_row(i, recent.len()));
+                    scroll = fresh.then_some((ta.2, ta.3));
+                    if ui.input(|i| i.key_pressed(egui::Key::Enter))
+                        && let Some(name) = items.get(i)
+                    {
+                        out = Some(name.clone());
+                        ui.close();
+                    }
+                }
+            }
+            let (picked, offset, view_h) = list_rows(ui, width, current, section_rows(recent.len(), items.len()), &row, lit, scroll, preview);
+            if search {
+                ta.2 = offset;
+                ta.3 = view_h;
+                ui.data_mut(|d| d.insert_temp(ta_id, ta));
+            }
+            if let Some(v) = picked {
                 out = Some(v);
                 ui.close();
             }
@@ -1953,6 +2001,17 @@ mod tests {
                 "focused {focused}: the outlines' tops and bottoms differ"
             );
         }
+    }
+
+    #[test]
+    fn typing_in_an_open_font_list_jumps_to_the_first_family_starting_with_it() {
+        let items: Vec<String> = ["Arial", "Calibri", "Cambria", "Courier New", "Verdana"].map(String::from).to_vec();
+        assert_eq!(type_ahead_match("c", &items), Some(1));
+        assert_eq!(type_ahead_match("CAM", &items), Some(2));
+        assert_eq!(type_ahead_match("co", &items), Some(3));
+        assert_eq!(type_ahead_match("x", &items), None);
+        assert_eq!(type_ahead_match("", &items), None);
+        assert_eq!(type_ahead_match("  ", &items), None);
     }
 
     #[test]

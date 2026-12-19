@@ -2671,8 +2671,8 @@ fn body(app: &mut WordApp, ui: &mut Ui, d: &mut Dialog) -> bool {
         Dialog::About { .. } => {
             ui.set_width(420.0);
             ui.label(egui::RichText::new("Nider Text").font(semibold(22.0)));
-            ui.label(format!("Versão {}", env!("CARGO_PKG_VERSION")));
-            ui.label("Editor de texto e diagramação de livros.");
+            ui.label(crate::i18n::fmt(tl!("Version {version}"), &[("version", env!("CARGO_PKG_VERSION"))]));
+            ui.label(tl!("Text editor and book layout."));
             ui.add_space(10.0);
             ui.label(egui::RichText::new("Nider Company").strong());
             ui.label("Willian Dias");

@@ -2301,3 +2301,21 @@
 	Good morning	Dobro jutro
 	Good afternoon	Dobar dan
 	Good evening	Dobro veče
+	Go to Header	Idi na zaglavlje
+	Go to Footer	Idi na podnožje
+	Header from Top	Zaglavlje od vrha
+	Footer from Bottom	Podnožje od dna
+	Document Info	Podaci o dokumentu
+	Show Styles Panel	Prikaži okno stilova
+	Hide Styles Panel	Skupi okno stilova
+	saved automatically	automatski sačuvano
+	Continue from Previous Section	Nastavi od prethodnog odeljka
+	Start at 1	Počni od 1
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Verzija {version}
+	Text editor and book layout.	Uređivač teksta i prelom knjiga.
+	Researcher needs an online service; WordCraft keeps your documents offline.	Istraživač traži onlajn uslugu; WordCraft čuva dokumente van mreže.
+	charts and diagrams can't be moved or resized yet	grafikoni i dijagrami se još ne mogu pomerati niti menjati im veličinu
+	drop caps can't go in a table	inicijal ne može biti u tabeli
+	page and section breaks go in the main text, not in a header or footer	prelomi stranice i odeljka idu u glavni tekst, a ne u zaglavlje ili podnožje
+	a section break can't go in a table or text box; put the caret in the text outside it	prelom odeljka ne može biti u tabeli ili polju za tekst; postavite kursor u tekst van njega

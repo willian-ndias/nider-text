@@ -2303,3 +2303,21 @@
 	Good morning	Доброго ранку
 	Good afternoon	Доброго дня
 	Good evening	Доброго вечора
+	Go to Header	Перейти до верхнього колонтитула
+	Go to Footer	Перейти до нижнього колонтитула
+	Header from Top	Верхній колонтитул від краю
+	Footer from Bottom	Нижній колонтитул від краю
+	Document Info	Відомості про документ
+	Show Styles Panel	Показати панель стилів
+	Hide Styles Panel	Згорнути панель стилів
+	saved automatically	збережено автоматично
+	Continue from Previous Section	Продовжити з попереднього розділу
+	Start at 1	Почати з 1
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Версія {version}
+	Text editor and book layout.	Текстовий редактор і верстка книжок.
+	Researcher needs an online service; WordCraft keeps your documents offline.	«Дослідник» потребує онлайн-служби; WordCraft зберігає ваші документи офлайн.
+	charts and diagrams can't be moved or resized yet	діаграми та схеми поки що не можна переміщувати чи змінювати за розміром
+	drop caps can't go in a table	буквицю не можна розмістити в таблиці
+	page and section breaks go in the main text, not in a header or footer	розриви сторінок і розділів ставлять в основному тексті, а не в колонтитулі
+	a section break can't go in a table or text box; put the caret in the text outside it	розрив розділу не можна вставити в таблицю чи текстове поле; поставте курсор у текст поза ним

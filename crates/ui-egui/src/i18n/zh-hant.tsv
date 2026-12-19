@@ -2289,3 +2289,21 @@
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	可用任何單位輸入大小，例如 5 cm 或 300 px。另一邊隨之調整，圖片保持原有比例。
 
 	Import…	匯入…
+	Go to Header	移至頁首
+	Go to Footer	移至頁尾
+	Header from Top	頁首距頂端
+	Footer from Bottom	頁尾距底端
+	Document Info	文件資訊
+	Show Styles Panel	顯示樣式窗格
+	Hide Styles Panel	摺疊樣式窗格
+	saved automatically	已自動儲存
+	Continue from Previous Section	接續前一節
+	Start at 1	起始於 1
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	版本 {version}
+	Text editor and book layout.	文字編輯器與書籍排版。
+	Researcher needs an online service; WordCraft keeps your documents offline.	「研究助理」需要線上服務；WordCraft 讓您的文件保持離線。
+	charts and diagrams can't be moved or resized yet	圖表和圖解目前無法移動或調整大小
+	drop caps can't go in a table	首字放大不能放在表格中
+	page and section breaks go in the main text, not in a header or footer	分頁符號和分節符號要放在本文中，而不是頁首或頁尾
+	a section break can't go in a table or text box; put the caret in the text outside it	分節符號不能放在表格或文字方塊中；請把游標放在其外的本文裡

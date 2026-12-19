@@ -2695,3 +2695,21 @@ preview	Title	Örnek
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	Herhangi bir birimde bir boyut yazın, örneğin 5 cm veya 300 px. Diğer kenar da buna uyar, böylece resim oranlarını korur.
 
 	Import…	İçe aktar…
+	Go to Header	Üst bilgiye git
+	Go to Footer	Alt bilgiye git
+	Header from Top	Üstten üst bilgi mesafesi
+	Footer from Bottom	Alttan alt bilgi mesafesi
+	Document Info	Belge bilgisi
+	Show Styles Panel	Stil panelini göster
+	Hide Styles Panel	Stil panelini daralt
+	saved automatically	otomatik kaydedildi
+	Continue from Previous Section	Önceki bölümden devam et
+	Start at 1	1'den başla
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Sürüm {version}
+	Text editor and book layout.	Metin düzenleyici ve kitap dizgisi.
+	Researcher needs an online service; WordCraft keeps your documents offline.	Araştırmacı çevrimiçi bir hizmet gerektirir; WordCraft belgelerinizi çevrimdışı tutar.
+	charts and diagrams can't be moved or resized yet	grafikler ve diyagramlar henüz taşınamaz veya yeniden boyutlandırılamaz
+	drop caps can't go in a table	büyük baş harf tabloya konamaz
+	page and section breaks go in the main text, not in a header or footer	sayfa ve bölüm sonları ana metne konur, üst veya alt bilgiye değil
+	a section break can't go in a table or text box; put the caret in the text outside it	bölüm sonu tabloya veya metin kutusuna konamaz; imleci dışındaki metne getirin

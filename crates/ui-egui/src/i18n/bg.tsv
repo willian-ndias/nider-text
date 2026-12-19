@@ -2687,3 +2687,21 @@
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	Въведете размер в произволна единица, например 5 cm или 300 px. Другата страна се променя съответно, така че картината запазва пропорциите си.
 
 	Import…	Импортиране…
+	Go to Header	Към горния колонтитул
+	Go to Footer	Към долния колонтитул
+	Header from Top	Горен колонтитул от горния ръб
+	Footer from Bottom	Долен колонтитул от долния ръб
+	Document Info	Информация за документа
+	Show Styles Panel	Показване на панела със стилове
+	Hide Styles Panel	Свиване на панела със стилове
+	saved automatically	запазено автоматично
+	Continue from Previous Section	Продължаване от предишния раздел
+	Start at 1	Начало от 1
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Версия {version}
+	Text editor and book layout.	Текстов редактор и оформление на книги.
+	Researcher needs an online service; WordCraft keeps your documents offline.	Изследователят изисква онлайн услуга; WordCraft пази документите ви офлайн.
+	charts and diagrams can't be moved or resized yet	диаграмите и схемите още не могат да се местят или преоразмеряват
+	drop caps can't go in a table	начална буква не може да е в таблица
+	page and section breaks go in the main text, not in a header or footer	разривите на страница и раздел се слагат в основния текст, не в колонтитул
+	a section break can't go in a table or text box; put the caret in the text outside it	разрив на раздел не може да е в таблица или текстово поле; поставете курсора в текста извън него

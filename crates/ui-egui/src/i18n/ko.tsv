@@ -2542,3 +2542,21 @@ preview	Title	제목
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	5 cm 또는 300 px처럼 원하는 단위로 크기를 입력하세요. 다른 쪽도 함께 바뀌어 그림의 비율이 유지됩니다.
 
 	Import…	가져오기…
+	Go to Header	머리글로 이동
+	Go to Footer	바닥글로 이동
+	Header from Top	위쪽에서 머리글까지
+	Footer from Bottom	아래쪽에서 바닥글까지
+	Document Info	문서 정보
+	Show Styles Panel	스타일 창 표시
+	Hide Styles Panel	스타일 창 접기
+	saved automatically	자동 저장됨
+	Continue from Previous Section	이전 구역에서 계속
+	Start at 1	1부터 시작
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	버전 {version}
+	Text editor and book layout.	텍스트 편집기 및 도서 레이아웃.
+	Researcher needs an online service; WordCraft keeps your documents offline.	리서처는 온라인 서비스가 필요합니다. WordCraft는 문서를 오프라인으로 보관합니다.
+	charts and diagrams can't be moved or resized yet	차트와 다이어그램은 아직 이동하거나 크기를 바꿀 수 없습니다
+	drop caps can't go in a table	첫 글자 장식은 표 안에 넣을 수 없습니다
+	page and section breaks go in the main text, not in a header or footer	쪽 나누기와 구역 나누기는 머리글이나 바닥글이 아니라 본문에 넣습니다
+	a section break can't go in a table or text box; put the caret in the text outside it	구역 나누기는 표나 텍스트 상자 안에 넣을 수 없습니다. 그 밖의 본문에 커서를 두세요

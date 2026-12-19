@@ -121,6 +121,7 @@ pub fn can_encrypt(name: &str) -> bool {
 /// [`crate::cmd::references::refresh_date_fields`]).
 fn opened(doc: &mut Document) {
     doc.ensure_nonempty();
+    doc.unlink_repeated_headers();
     crate::cmd::references::refresh_date_fields(doc);
 }
 

@@ -2290,3 +2290,21 @@
 	Good morning	Guten Morgen
 	Good afternoon	Guten Tag
 	Good evening	Guten Abend
+	Go to Header	Zur Kopfzeile
+	Go to Footer	Zur Fußzeile
+	Header from Top	Kopfzeile ab Oberkante
+	Footer from Bottom	Fußzeile ab Unterkante
+	Document Info	Dokumentinfo
+	Show Styles Panel	Formatvorlagenbereich anzeigen
+	Hide Styles Panel	Formatvorlagenbereich einklappen
+	saved automatically	automatisch gespeichert
+	Continue from Previous Section	Vom vorherigen Abschnitt fortsetzen
+	Start at 1	Beginnen bei 1
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Version {version}
+	Text editor and book layout.	Texteditor und Buchsatz.
+	Researcher needs an online service; WordCraft keeps your documents offline.	Der Rechercheassistent braucht einen Onlinedienst; WordCraft hält Ihre Dokumente offline.
+	charts and diagrams can't be moved or resized yet	Diagramme und Grafiken lassen sich noch nicht verschieben oder in der Größe ändern
+	drop caps can't go in a table	ein Initial kann nicht in einer Tabelle stehen
+	page and section breaks go in the main text, not in a header or footer	Seiten- und Abschnittswechsel gehören in den Haupttext, nicht in die Kopf- oder Fußzeile
+	a section break can't go in a table or text box; put the caret in the text outside it	ein Abschnittswechsel kann nicht in einer Tabelle oder einem Textfeld stehen; setzen Sie den Cursor in den Text außerhalb

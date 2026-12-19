@@ -62,6 +62,7 @@ pub mod ink;
 pub mod keys;
 pub mod keytips;
 pub mod mini_toolbar;
+pub mod nider_splash;
 pub mod nider_styles;
 pub mod objects;
 pub mod options;
@@ -82,7 +83,6 @@ pub mod table_resize;
 pub mod table_ruler;
 pub mod theme;
 pub mod widgets;
-pub mod nider_splash;
 pub mod window_close;
 pub mod window_controls;
 pub mod window_geometry;
@@ -241,6 +241,9 @@ pub struct UiState {
     #[serde(skip)]
     pub print: print_page::PrintSettings,
     pub ribbon_collapsed: bool,
+    /// The Nider styles panel on the right is folded to a thin strip (kept between runs).
+    #[serde(default)]
+    pub styles_collapsed: bool,
     /// The Quick Access Toolbar shows in the title bar (#1945). Its menu's Hide Quick Access
     /// Toolbar takes it away; Show Quick Access Toolbar (the ribbon's right-click menu, Customize
     /// Ribbon › Quick Access Toolbar) brings it back. Kept between runs.
@@ -364,6 +367,7 @@ impl Default for UiState {
             backstage_page: "home".into(),
             print: print_page::PrintSettings::default(),
             ribbon_collapsed: false,
+            styles_collapsed: false,
             quick_access_toolbar: true,
             recent: Vec::new(),
             recent_symbols: Vec::new(),
@@ -1168,12 +1172,7 @@ impl WordApp {
                 file_dialogs::Asked::Busy => Ok(json!({"saved": false})),
             };
         }
-        if id == "file.open"
-            && params.get("path").is_some()
-            && self.control_rx.is_none()
-            && self.ctx.is_some()
-            && self.deferred_file_open.is_none()
-        {
+        if id == "file.open" && params.get("path").is_some() && self.control_rx.is_none() && self.ctx.is_some() && self.deferred_file_open.is_none() {
             if self.splash.is_none() {
                 self.splash = Some(nider_splash::Splash::new());
             }
@@ -1547,6 +1546,11 @@ impl WordApp {
             "ui.collapseRibbon" => {
                 self.ui.ribbon_collapsed = !self.ui.ribbon_collapsed;
                 json!({"collapsed": self.ui.ribbon_collapsed})
+            }
+            // Fold the styles panel on the right to a thin strip, or open it again.
+            "ui.nider.stylesCollapse" => {
+                self.ui.styles_collapsed = p.get("value").and_then(Value::as_bool).unwrap_or(!self.ui.styles_collapsed);
+                json!({"collapsed": self.ui.styles_collapsed})
             }
             "ui.quickAccessToolbar" => {
                 // Hide Quick Access Toolbar (its menu) and Show Quick Access Toolbar (the ribbon's
@@ -2654,6 +2658,7 @@ pub(crate) fn works_without_document(id: &str) -> bool {
             | "ui.dialog"
             | "ui.closeDialog"
             | "ui.collapseRibbon"
+            | "ui.nider.stylesCollapse"
             | "ui.quickAccessToolbar"
             | "ui.keytips"
             | "ui.dark"
@@ -3403,11 +3408,12 @@ mod tests {
             let now = under(&a);
             // Across, the place can only be kept while the pages stay one per row: in rows they
             // fit the window side by side and there is nothing to scroll sideways.
-            // Within a couple of screen pixels.
+            // Within a few screen pixels (the pages reflow into rows a frame earlier now that the
+            // styles panel narrows the page area; a pixel or two of rounding shows then).
             let off = (now - at) * a.canvas.scale;
             let across = a.canvas.cols > cols || off.x.abs() < 2.0;
             assert!(
-                across && off.y.abs() < 2.0,
+                across && off.y.abs() < 4.0,
                 "frame {n} at {:.0}%: {now:?} on page {page}, was {at:?}",
                 a.canvas.scale / canvas::PX_PER_PT * 100.0
             );
@@ -3546,7 +3552,8 @@ mod tests {
         frame(&mut a, 1400.0, tick);
         assert_eq!(a.session.view.web_width, wide, "no change without a resize");
         let page = a.canvas.page_rects[0];
-        assert!(page.left() < 4.0, "page starts at the left edge: {page:?}");
+        // The Vidro glass card keeps a 16 pt margin round the page area, so "the left edge" is that margin.
+        assert!(page.left() < 24.0, "page starts at the left edge: {page:?}");
         // A window drag: the width holds while the size keeps changing, then follows once it settles.
         for w in [1300.0, 1100.0, 900.0, 700.0, 500.0] {
             frame(&mut a, w, tick);

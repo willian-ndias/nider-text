@@ -2304,3 +2304,20 @@
 	Good afternoon	Boa tarde
 	Good evening	Boa noite
 	saved automatically	salvo automaticamente
+	Go to Header	Ir para o cabeçalho
+	Go to Footer	Ir para o rodapé
+	Header from Top	Cabeçalho a partir do topo
+	Footer from Bottom	Rodapé a partir da base
+	Document Info	Informações do documento
+	Show Styles Panel	Mostrar painel de estilos
+	Hide Styles Panel	Recolher painel de estilos
+	Continue from Previous Section	Continuar da seção anterior
+	Start at 1	Iniciar em 1
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Versão {version}
+	Text editor and book layout.	Editor de texto e diagramação de livros.
+	Researcher needs an online service; WordCraft keeps your documents offline.	O Pesquisador precisa de um serviço online; o WordCraft mantém seus documentos offline.
+	charts and diagrams can't be moved or resized yet	gráficos e diagramas ainda não podem ser movidos nem redimensionados
+	drop caps can't go in a table	a letra capitular não pode ficar numa tabela
+	page and section breaks go in the main text, not in a header or footer	quebras de página e de seção ficam no texto principal, não no cabeçalho ou rodapé
+	a section break can't go in a table or text box; put the caret in the text outside it	uma quebra de seção não pode ficar numa tabela ou caixa de texto; ponha o cursor no texto fora dela

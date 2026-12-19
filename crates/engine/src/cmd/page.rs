@@ -63,7 +63,14 @@ pub fn specs() -> Vec<CommandSpec> {
             r#"{"value"?: "horizontal|down|up"} (also lrTb|tbRl|btLr; down: rotate all text 90°, lines top to bottom stacking right to left; up: 270°; default: the next after the current). In a table cell it turns the selected cells, in a text box the box; anywhere else the section(s) of the selection"#,
         ),
         CommandSpec::new("layout.differentFirstPage", "Different First Page", "Header & Footer › Options", |s, v| {
-            let on = p::bool(v, "value").unwrap_or(!sect(s).title_page);
+            // In a header or footer the setting belongs to the section of the page being edited.
+            let current = if matches!(s.sel.focus.story, wordcraft_doc::StoryRef::Part(_)) {
+                let end = section_end_of_focus(s);
+                s.doc.section_mut(end).title_page
+            } else {
+                sect(s).title_page
+            };
+            let on = p::bool(v, "value").unwrap_or(!current);
             with_sect(s, |x| x.title_page = on)
         }),
         CommandSpec::new("layout.differentOddEven", "Different Odd & Even Pages", "Header & Footer › Options", |s, v| {
@@ -72,15 +79,21 @@ pub fn specs() -> Vec<CommandSpec> {
         }),
         CommandSpec::new("layout.pageNumberFormat", "Format Page Numbers", "Insert › Header & Footer › Page Number", |s, v| {
             let fmt = p::str(v, "format").map(wordcraft_doc::section::NumFormat::from_ooxml);
-            let start = p::u64(v, "start").map(|x| x.min(100_000) as u32);
             with_sect(s, |x| {
                 if let Some(f) = fmt {
                     x.page_num_format = f;
                 }
-                x.page_num_start = start;
+                // Left out entirely: the numbering keeps its start. Given as null: the pages
+                // number on from the section before (the dialog's "Continue from previous
+                // section"). A number: numbering starts there.
+                if v.get("start").is_some() {
+                    x.page_num_start = p::u64(v, "start").map(|n| n.min(100_000) as u32);
+                }
             })
         })
-        .params(r#"{"format"?: "decimal|lowerRoman|upperRoman|lowerLetter|upperLetter", "start"?: n}"#),
+        .params(
+            r#"{"format"?: "decimal|lowerRoman|upperRoman|lowerLetter|upperLetter", "start"?: n | null} ("start" left out: the numbering keeps its start; null: the pages number on from the section before; a number: numbering starts there)"#,
+        ),
         CommandSpec::new("layout.documentGrid", "Document Grid", "Layout › Page Setup › Document Grid", document_grid).params(
             r#"{"type"?: "none|lines|linesAndChars|snapToChars", "linesPerPage"?: n (sets the line pitch from the text height), "charsPerLine"?: n (sets the character pitch from the text width), "linePitch"?: pt, "charSpace"?: n (4096ths of a point added to the default font size: the character pitch)} — left out stays as it is; returns the grid with its lines per page and characters per line"#,
         ),
@@ -241,17 +254,39 @@ fn section_index_of_focus(s: &Session) -> usize {
     }
 }
 
+/// The caret's section, for the header and footer commands. In a header or footer it is the
+/// section of the caret's page when that page shows it: a section linked to the previous one
+/// shows that section's header, so the header alone names the earlier section.
+pub fn hf_section_of_focus(s: &mut Session) -> usize {
+    let wordcraft_doc::StoryRef::Part(id) = s.sel.focus.story else { return section_index_of_focus(s) };
+    let layout = s.layout();
+    match layout.pages.get(s.page_hint) {
+        Some(pg) if pg.header_story == Some(id) || pg.footer_story == Some(id) => pg.section,
+        _ => section_of_part(s, id),
+    }
+}
+
+/// The last body block of the caret's section ([`hf_section_of_focus`]), the block
+/// [`wordcraft_doc::Document::section_mut`] takes. In a header or footer the caret's block index
+/// counts that story's paragraphs, not the body's, so it would name another section.
+pub fn section_end_of_focus(s: &mut Session) -> usize {
+    let i = hf_section_of_focus(s);
+    s.doc.sections().get(i).map(|(end, _)| *end).unwrap_or(0)
+}
+
 pub fn sect(s: &Session) -> SectionProps {
     let i = section_index_of_focus(s);
     s.doc.sections().get(i).map(|(_, x)| (*x).clone()).unwrap_or_default()
 }
 
 /// The last block of each section of the selection.
-fn selected_section_ends(s: &Session) -> Vec<usize> {
+fn selected_section_ends(s: &mut Session) -> Vec<usize> {
     let (a, b) = s.sel.ordered();
     let ends: Vec<usize> = s.doc.sections().iter().map(|(e, _)| *e).collect();
     if a.story != wordcraft_doc::StoryRef::Body || b.story != wordcraft_doc::StoryRef::Body {
-        let i = section_index_of_focus(s);
+        // In a header or footer: the section of the page being edited, not the one that owns
+        // the story (a linked section shows an earlier section's header).
+        let i = hf_section_of_focus(s);
         return vec![ends.get(i).copied().unwrap_or(0)];
     }
     let (i0, i1) = (a.path.0.first().copied().unwrap_or(0) as usize, b.path.0.first().copied().unwrap_or(0) as usize);
@@ -554,6 +589,7 @@ fn size(s: &mut Session, v: &Value) -> CmdResult {
     let (w, h) = (w.clamp(MIN_PAGE_SIDE, MAX_PAGE_SIDE), h.clamp(MIN_PAGE_SIDE, MAX_PAGE_SIDE));
     // Each section keeps its orientation: the long side across in landscape, down in portrait.
     let oriented = |x: &SectionProps| if x.landscape { (w.max(h), w.min(h)) } else { (w.min(h), w.max(h)) };
+    let ends = selected_section_ends(s);
     let sections = s.doc.sections();
     let fits = |block: usize| {
         sections
@@ -561,7 +597,7 @@ fn size(s: &mut Session, v: &Value) -> CmdResult {
             .find(|(e, _)| *e == block)
             .is_none_or(|(_, x)| margins_fit(oriented(x), (x.margin_top, x.margin_bottom, x.margin_left, x.margin_right), x.gutter))
     };
-    if !selected_section_ends(s).into_iter().all(fits) {
+    if !ends.into_iter().all(fits) {
         return Err(CmdError::Params(MARGINS_DONT_FIT.into()));
     }
     with_sect(s, |x| (x.page_w, x.page_h) = oriented(x))
@@ -693,6 +729,21 @@ fn column_widths(v: &Value, tw: f32) -> Result<Vec<(f32, f32)>, CmdError> {
     Ok(out)
 }
 
+/// Why a page break or section break can't go at the caret, or `None` when it can: a header or
+/// footer holds neither (Word greys them out there too), and a section break can't go in a table.
+pub fn not_in_header_footer(s: &Session) -> Option<&'static str> {
+    matches!(s.sel.focus.story, wordcraft_doc::StoryRef::Part(_)).then_some("page and section breaks go in the main text, not in a header or footer")
+}
+
+/// Why a section break can't go at the caret (`None` = it can).
+pub fn section_break_blocked(s: &Session) -> Option<&'static str> {
+    if let Some(why) = not_in_header_footer(s) {
+        return Some(why);
+    }
+    (s.sel.focus.story != wordcraft_doc::StoryRef::Body || s.sel.focus.path.depth() > 0)
+        .then_some("a section break can't go in a table or text box; put the caret in the text outside it")
+}
+
 fn breaks(s: &mut Session, v: &Value) -> CmdResult {
     let kind = p::str(v, "kind").unwrap_or("page");
     let start = match kind {
@@ -732,6 +783,11 @@ fn breaks(s: &mut Session, v: &Value) -> CmdResult {
     let next_block = new.path.last();
     para.section = Some(Box::new(props.clone()));
     props.start = start;
+    // The section that begins after the break has no header or footer of its own: it shows the
+    // previous section's (Word's "Link to Previous"), so editing one doesn't change the other
+    // until the person unlinks them.
+    props.headers = Default::default();
+    props.footers = Default::default();
     *s.doc.section_mut(next_block) = props;
     // The selection keeps its text, which now starts the new section.
     let first = Pos { off: 0, ..new };

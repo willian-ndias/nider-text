@@ -11,7 +11,7 @@ pub const APP_COLOR: Color32 = Color32::from_rgb(0x3B, 0x5B, 0xDB);
 pub const BACKSTAGE_NAV: Color32 = Color32::from_rgb(0x0D, 0x10, 0x14);
 /// Nider Text's cyan (the icon's), legible on [`BACKSTAGE_NAV`].
 pub const BRAND_CYAN: Color32 = Color32::from_rgb(0x22, 0xD3, 0xEE);
-pub const APP_INK: Color32 = Color32::from_rgb(0x1B, 0x7F, 0xB0);
+pub const APP_INK: Color32 = Color32::from_rgb(0x19, 0x7C, 0xAC);
 
 /// The interface theme setting (File › Options › General, View › Interface Theme): a fixed light or
 /// dark palette, or `System`, which follows the OS light/dark appearance live (#115). Dark page
@@ -333,7 +333,7 @@ impl Tokens {
             accent_text: APP_INK,
             on_accent: Color32::WHITE,
             input: Color32::WHITE,
-            input_border: Color32::from_rgb(0x8A, 0x8A, 0x8A),
+            input_border: Color32::from_rgb(0x80, 0x80, 0x80),
             group_label: Color32::from_rgb(0x70, 0x70, 0x70),
             ruler: Color32::from_rgb(0xFF, 0xFF, 0xFF),
             ruler_margin: Color32::from_rgb(0xD4, 0xD4, 0xD4),
@@ -408,7 +408,7 @@ impl Tokens {
             on_accent: Color32::from_rgb(0x07, 0x09, 0x0C),
             input: Color32::from_rgb(0x0F, 0x12, 0x16),
             // 3:1 on every surface a field sits on (#657).
-            input_border: Color32::from_rgb(0x5A, 0x62, 0x6C),
+            input_border: Color32::from_rgb(0x64, 0x6D, 0x78),
             group_label: Color32::from_rgb(0x8A, 0x93, 0x9C),
             // The text area is lighter than the margins, as in the light theme (#1148).
             ruler: Color32::from_rgb(0x1A, 0x1F, 0x26),

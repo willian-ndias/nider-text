@@ -13,7 +13,8 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("insert.pageBreak", "Page Break", "Insert › Pages", |s, _| {
             type_text(s, "\u{000C}")?;
             sel_result(s)
-        }),
+        })
+        .when(super::page::not_in_header_footer),
         CommandSpec::new("insert.blankPage", "Blank Page", "Insert › Pages", |s, _| {
             type_text(s, "\u{000C}")?;
             let at = s.sel.focus.clone();
@@ -80,22 +81,10 @@ pub fn specs() -> Vec<CommandSpec> {
             }
             sel_result(s)
         }),
-        CommandSpec::new("insert.removeHeader", "Remove Header", "Insert › Header & Footer › Header", |s, _| {
-            s.doc.last_section.headers = Default::default();
-            for path in s.doc.para_paths(StoryRef::Body) {
-                if s.doc.para(StoryRef::Body, &path).is_some_and(|p| p.section.is_some())
-                    && let Ok(p) = s.doc.para_mut(StoryRef::Body, &path)
-                    && let Some(sec) = p.section.as_mut()
-                {
-                    sec.headers = Default::default();
-                }
-            }
-            sel_result(s)
-        }),
-        CommandSpec::new("insert.removeFooter", "Remove Footer", "Insert › Header & Footer › Footer", |s, _| {
-            s.doc.last_section.footers = Default::default();
-            sel_result(s)
-        }),
+        CommandSpec::new("insert.removeHeader", "Remove Header", "Insert › Header & Footer › Header", |s, v| remove_hf(s, v, true))
+            .params(r#"{"all"?: bool (every section's headers, the privacy clean-up; default: the header of the caret's section, or of the page being edited, and the sections linked to it; with the first page's header being edited, only that one)}"#),
+        CommandSpec::new("insert.removeFooter", "Remove Footer", "Insert › Header & Footer › Footer", |s, v| remove_hf(s, v, false))
+            .params(r#"{"all"?: bool (every section's footers; default: the footer of the caret's section, or of the page being edited, and the sections linked to it; with the first page's footer being edited, only that one)}"#),
         CommandSpec::new("insert.dateTime", "Date & Time", "Insert › Text", date_time).params(r#"{"format"?: "M/d/yyyy", "update"?: bool}"#),
         CommandSpec::new("insert.symbol", "Symbol", "Insert › Symbols", symbol).params(r#"{"char": string, "font"?: family (the symbol's own font)}"#),
         CommandSpec::new("insert.field", "Field", "Insert › Text › Quick Parts", field).key("Mod+F9").params(r#"{"instr": string, "result"?: string}"#),
@@ -547,7 +536,9 @@ fn bookmark(s: &mut Session, v: &Value) -> CmdResult {
 /// even page or the default), made when there is none: with Different First Page on, a header
 /// inserted on page 1 is the one page 1 shows (#2826).
 fn hf_part(s: &mut Session, header: bool) -> u32 {
-    let block = s.sel.focus.path.0.first().copied().unwrap_or(0) as usize;
+    // In a header or footer the caret's block index counts that story's paragraphs, not the
+    // body's: the section is the one of the page being edited.
+    let block = super::page::section_end_of_focus(s);
     let layout = s.layout();
     let page = if s.sel.focus.story == StoryRef::Body { layout.page_of(&s.sel.focus) } else { Some(s.page_hint) };
     let slot = page.and_then(|pg| layout.pages.get(pg)).map(|pg| pg.hf_slot).unwrap_or_default();
@@ -568,6 +559,57 @@ fn hf_part(s: &mut Session, header: bool) -> u32 {
     let sect = s.doc.section_mut(block);
     *slot_of(slot, if header { &mut sect.headers } else { &mut sect.footers }) = Some(id);
     id
+}
+
+/// Remove Header / Remove Footer. By default the one the caret's section shows: the slots (first
+/// page, even page, default) of the section that owns it, which the sections linked to it show too;
+/// when the first page's header (footer) is being edited, only that slot. A section after the
+/// owner that would otherwise show an earlier section's header gets an empty one in its place.
+fn remove_hf(s: &mut Session, v: &Value, header: bool) -> CmdResult {
+    use wordcraft_layout::HfSlot;
+    let ends: Vec<usize> = s.doc.sections().iter().map(|(e, _)| *e).collect();
+    let all = p::bool(v, "all").unwrap_or(false);
+    let first_only = !all
+        && match s.sel.focus.story {
+            StoryRef::Part(id) => {
+                let page = s.page_hint;
+                s.layout()
+                    .pages
+                    .get(page)
+                    .is_some_and(|pg| pg.hf_slot == HfSlot::First && (if header { pg.header_story } else { pg.footer_story }) == Some(id))
+            }
+            _ => false,
+        };
+    let target = if all { ends.len().saturating_sub(1) } else { super::page::hf_section_of_focus(s) };
+    let slots: &[HfSlot] = if first_only { &[HfSlot::First] } else { &[HfSlot::Default, HfSlot::First, HfSlot::Even] };
+    let own = |s: &mut Session, i: usize, slot: HfSlot| -> Option<u32> {
+        let sect = s.doc.section_mut(*ends.get(i)?);
+        *super::tools::hf_slot_mut(if header { &mut sect.headers } else { &mut sect.footers }, slot)
+    };
+    let set = |s: &mut Session, i: usize, slot: HfSlot, id: Option<u32>| {
+        if let Some(end) = ends.get(i) {
+            let sect = s.doc.section_mut(*end);
+            *super::tools::hf_slot_mut(if header { &mut sect.headers } else { &mut sect.footers }, slot) = id;
+        }
+    };
+    let (kind, style) = if header { (PartKind::Header, "Header") } else { (PartKind::Footer, "Footer") };
+    for &slot in slots {
+        if all {
+            for i in 0..ends.len() {
+                set(s, i, slot, None);
+            }
+            continue;
+        }
+        // The section that owns what the caret's section shows in this slot.
+        let Some(owner) = (0..=target).rev().find(|&i| own(s, i, slot).is_some()) else { continue };
+        let earlier = (0..owner).any(|i| own(s, i, slot).is_some());
+        let replacement = if earlier { Some(s.doc.try_add_part(kind, vec![para_block(Paragraph::new().styled(style))])?) } else { None };
+        set(s, owner, slot, replacement);
+    }
+    if matches!(s.sel.focus.story, StoryRef::Part(_)) {
+        s.sel = Selection::caret(s.doc.start_of(StoryRef::Body));
+    }
+    sel_result(s)
 }
 
 fn header_footer(s: &mut Session, v: &Value, header: bool) -> CmdResult {

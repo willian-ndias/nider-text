@@ -64,9 +64,14 @@ fn myanmar_without_spaces_wraps_between_syllables() {
     assert!(pl.lines[0].c1 - pl.lines[0].c0 > 10);
 }
 
-/// A face with Myanmar letters (an installed system font), or `None` to skip.
+/// A face that shapes Myanmar (an installed system font with `mym2` rules), or `None` to skip.
+/// A catch-all face such as Unifont maps the letters without the rules, and when another test has
+/// loaded it first it is the fallback: that is no Myanmar font to test the shaper with.
 fn myanmar_face() -> Option<wordcraft_fonts::FaceRef> {
-    wordcraft_fonts::FontDb::global().fallback_for('\u{1000}', 0).map(|f| wordcraft_fonts::FaceRef::of(&f)).filter(|f| f.has_layout_tables())
+    wordcraft_fonts::FontDb::global()
+        .fallback_for('\u{1000}', 0)
+        .map(|f| wordcraft_fonts::FaceRef::of(&f))
+        .filter(|f| f.has_layout_tables() && f.gsub_has_script(b"mym2"))
 }
 
 #[test]

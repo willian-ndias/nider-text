@@ -103,6 +103,10 @@ pub fn has_chart_selected(s: &wordcraft_engine::Session) -> bool {
 /// Contextual tabs for the current selection (pure, tested).
 pub fn contextual_tabs(s: &wordcraft_engine::Session) -> Vec<&'static str> {
     let mut tabs = Vec::new();
+    // Editing a header or footer: its own tab, as in Word.
+    if matches!(s.sel.focus.story, wordcraft_doc::StoryRef::Part(_)) {
+        tabs.push("Header & Footer");
+    }
     if s.sel.focus.path.cell().is_some() {
         tabs.push("Table Design");
         tabs.push("Table Layout");
@@ -547,6 +551,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                         "SmartArt Design" => smart_art_design(app, ui),
                         "Outlining" => outlining(app, ui),
                         "Chart Design" => chart_design(app, ui),
+                        "Header & Footer" => header_footer_tab(app, ui),
                         _ => home(app, ui),
                     }
                     if let Some(e) = entry {
@@ -639,8 +644,117 @@ fn tab_groups(app: &mut WordApp, ui: &mut Ui) {
         "SmartArt Design" => smart_art_design(app, ui),
         "Outlining" => outlining(app, ui),
         "Chart Design" => chart_design(app, ui),
+        "Header & Footer" => header_footer_tab(app, ui),
         _ => home(app, ui),
     }
+}
+
+/// The contextual Header & Footer tab, shown while a header or footer is being edited: Insert,
+/// Navigation (with Link to Previous reflecting the section's state), Options, Position, Close.
+/// Format Page Numbers: the number style, and whether the section continues from the one before
+/// or starts at 1. Each entry runs `layout.pageNumberFormat`; the others stay as they are.
+fn page_number_format_items(ui: &mut Ui, app: &mut WordApp) {
+    use wordcraft_doc::section::NumFormat as N;
+    let x = wordcraft_engine::cmd::page::sect(&app.session);
+    ui.separator();
+    ui.label(egui::RichText::new(tl!("Format Page Numbers")).strong());
+    for (label, f, key) in [
+        ("1, 2, 3, …", N::Decimal, "decimal"),
+        ("i, ii, iii, …", N::LowerRoman, "lowerRoman"),
+        ("I, II, III, …", N::UpperRoman, "upperRoman"),
+        ("a, b, c, …", N::LowerLetter, "lowerLetter"),
+        ("A, B, C, …", N::UpperLetter, "upperLetter"),
+    ] {
+        mi_check(ui, app, label, x.page_num_format == f, "layout.pageNumberFormat", json!({"format": key}));
+    }
+    ui.separator();
+    mi_check(ui, app, "Continue from Previous Section", x.page_num_start.is_none(), "layout.pageNumberFormat", json!({"start": null}));
+    mi_check(ui, app, "Start at 1", x.page_num_start == Some(1), "layout.pageNumberFormat", json!({"start": 1}));
+}
+
+/// One Layout › Breaks entry: greyed, with the reason in its tooltip, where the break can't go.
+fn break_item(ui: &mut Ui, app: &mut WordApp, label: &str, kind: &str, blocked: Option<&'static str>) {
+    let Some(why) = blocked else {
+        mi(ui, app, label, "layout.break", json!({"kind": kind}));
+        return;
+    };
+    ui.add_enabled(false, egui::Button::new(tl!(label)).min_size(vec2(200.0, 0.0))).on_disabled_hover_text(tl!(why));
+}
+
+fn header_footer_tab(app: &mut WordApp, ui: &mut Ui) {
+    let st = app.session.run("hf.state", &json!({})).ok();
+    let get = |k: &str| st.as_ref().and_then(|v| v.get(k)).and_then(|v| v.as_bool()).unwrap_or(false);
+    let (linked, can_link, first, odd_even) = (get("linked"), get("canLink"), get("firstPage"), get("oddEven"));
+    let num = |k: &str| st.as_ref().and_then(|v| v.get(k)).and_then(|v| v.as_f64()).unwrap_or(36.0);
+    group(ui, "Header & Footer", None, app, |ui, app| {
+        menu_button(ui, app, "header", Some("Header"), "Header", true, "insert.header", |ui, app| {
+            mi(ui, app, "Blank", "insert.header", json!({"preset": "blank"}));
+            mi(ui, app, "Blank (Three Columns)", "insert.header", json!({"preset": "blankThree"}));
+            mi(ui, app, "Document Title", "insert.header", json!({"preset": "title"}));
+            ui.separator();
+            mi(ui, app, "Remove Header", "insert.removeHeader", json!({}));
+        });
+        menu_button(ui, app, "footer", Some("Footer"), "Footer", true, "insert.footer", |ui, app| {
+            mi(ui, app, "Blank", "insert.footer", json!({"preset": "blank"}));
+            mi(ui, app, "Blank (Three Columns)", "insert.footer", json!({"preset": "blankThree"}));
+            mi(ui, app, "Page Number", "insert.footer", json!({"preset": "pageNumber"}));
+            ui.separator();
+            mi(ui, app, "Remove Footer", "insert.removeFooter", json!({}));
+        });
+        menu_button(ui, app, "pageNumber", Some("Page\nNumber"), "Page Number", true, "insert.pageNumber", |ui, app| {
+            mi(ui, app, "Top of Page", "insert.pageNumber", json!({"position": "top", "align": "right"}));
+            mi(ui, app, "Bottom of Page", "insert.pageNumber", json!({"position": "bottom", "align": "center"}));
+            mi(ui, app, "Current Position", "insert.pageNumber", json!({"position": "current"}));
+            page_number_format_items(ui, app);
+        });
+    });
+    group(ui, "Insert", None, app, |ui, app| {
+        big(ui, app, "dateTime", &two_lines(tl!("Date & Time")), "insert.dateTime", json!({}), false);
+        big(ui, app, "quickParts", &two_lines(tl!("Document Info")), "insert.docProperty", json!({"name": "Title"}), false);
+        big(ui, app, "picture", "Pictures", "insert.picture", json!({}), false);
+    });
+    group(ui, "Navigation", None, app, |ui, app| {
+        stack(ui, |ui| {
+            small(ui, app, "header", Some("Go to Header"), "Go to Header", "insert.editHeader", json!({}), false);
+            small(ui, app, "footer", Some("Go to Footer"), "Go to Footer", "insert.editFooter", json!({}), false);
+        });
+        stack(ui, |ui| {
+            small(ui, app, "outlineUp", Some("Previous"), "Previous", "hf.previous", json!({}), false);
+            small(ui, app, "outlineDown", Some("Next"), "Next", "hf.next", json!({}), false);
+        });
+        // Link to Previous is off in the first section, which has nothing before it.
+        let r = small(ui, app, "link", Some("Link to Previous"), "Link to Previous", "layout.linkToPrevious", json!({}), linked && can_link);
+        let _ = r;
+    });
+    group(ui, "Options", None, app, |ui, app| {
+        ui.vertical(|ui| {
+            let mut v = first;
+            if ui.checkbox(&mut v, tl!("Different First Page")).changed() {
+                let _ = app.run("layout.differentFirstPage", json!({"value": v}));
+            }
+            let mut v = odd_even;
+            if ui.checkbox(&mut v, tl!("Different Odd & Even Pages")).changed() {
+                let _ = app.run("layout.differentOddEven", json!({"value": v}));
+            }
+        });
+    });
+    group(ui, "Position", None, app, |ui, app| {
+        ui.vertical(|ui| {
+            for (label, key, cur) in [("Header from Top", "header", num("headerFromTop")), ("Footer from Bottom", "footer", num("footerFromBottom"))]
+            {
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new(tl!(label)).size(11.5));
+                    let mut cm = (cur / 28.3465 * 100.0).round() / 100.0;
+                    if ui.add(egui::DragValue::new(&mut cm).speed(0.05).range(0.0..=10.0).suffix(" cm")).changed() {
+                        let _ = app.run("hf.position", json!({ key: cm * 28.3465 }));
+                    }
+                });
+            }
+        });
+    });
+    group(ui, "Close", None, app, |ui, app| {
+        big(ui, app, "close", &two_lines(tl!("Close Header and Footer")), "insert.closeHeader", json!({}), false);
+    });
 }
 
 /// Custom groups (Customize Ribbon, #379): up to three commands as large buttons, more as small
@@ -1407,7 +1521,7 @@ fn insert(app: &mut WordApp, ui: &mut Ui) {
             mi(ui, app, "Bottom of Page", "insert.pageNumber", json!({"position": "bottom", "align": "center"}));
             mi(ui, app, "Page X of Y", "insert.pageNumber", json!({"position": "bottom", "format": "x of y"}));
             mi(ui, app, "Current Position", "insert.pageNumber", json!({"position": "current"}));
-            mi(ui, app, "Format Page Numbers…", "layout.pageNumberFormat", json!({}));
+            page_number_format_items(ui, app);
         });
     });
     group(ui, "Text", None, app, |ui, app| {
@@ -1742,15 +1856,16 @@ fn layout(app: &mut WordApp, ui: &mut Ui) {
         menu_button(ui, app, "columns", Some("Columns"), "Columns", true, "layout.columns", columns_items);
         stack(ui, |ui| {
             menu_button(ui, app, "breaks", Some("Breaks"), "Breaks", false, "layout.break", |ui, app| {
+                let no_page = wordcraft_engine::cmd::page::not_in_header_footer(&app.session);
+                let no_section = wordcraft_engine::cmd::page::section_break_blocked(&app.session);
                 ui.label(egui::RichText::new(tl!("Page Breaks")).strong());
-                mi(ui, app, "Page", "layout.break", json!({"kind": "page"}));
-                mi(ui, app, "Column", "layout.break", json!({"kind": "column"}));
-                mi(ui, app, "Text Wrapping", "layout.break", json!({"kind": "textWrapping"}));
+                break_item(ui, app, "Page", "page", no_page);
+                break_item(ui, app, "Column", "column", None);
+                break_item(ui, app, "Text Wrapping", "textWrapping", None);
                 ui.label(egui::RichText::new(tl!("Section Breaks")).strong());
-                mi(ui, app, "Next Page", "layout.break", json!({"kind": "nextPage"}));
-                mi(ui, app, "Continuous", "layout.break", json!({"kind": "continuous"}));
-                mi(ui, app, "Even Page", "layout.break", json!({"kind": "evenPage"}));
-                mi(ui, app, "Odd Page", "layout.break", json!({"kind": "oddPage"}));
+                for (label, kind) in [("Next Page", "nextPage"), ("Continuous", "continuous"), ("Even Page", "evenPage"), ("Odd Page", "oddPage")] {
+                    break_item(ui, app, label, kind, no_section);
+                }
             });
             menu_button(ui, app, "lineNumbers", Some("Line Numbers"), "Line Numbers", false, "layout.lineNumbers", |ui, app| {
                 for (l, v) in
@@ -1828,7 +1943,7 @@ fn layout(app: &mut WordApp, ui: &mut Ui) {
             small(ui, app, "selectionPane", Some("Selection Pane"), "Selection Pane", "arrange.selectionPane", json!({}), false);
         });
         stack(ui, |ui| {
-            small(ui, app, "align", None, "Align", "arrange.align", json!({}), false);
+            align_menu(ui, app, None);
             group_menu(ui, app, None);
             rotate_menu(ui, app, None);
         });
@@ -1866,6 +1981,16 @@ fn wrap_menu(ui: &mut Ui, app: &mut WordApp) {
                 mi_check(ui, app, l, side == s, "arrange.wrapText", json!({"side": v}));
             }
         });
+    });
+}
+
+/// Align: the object's horizontal position relative to the margins. A plain button ran
+/// `arrange.align` with no `value`, which always centres; the menu reaches Left and Right too.
+fn align_menu(ui: &mut Ui, app: &mut WordApp, label: Option<&str>) {
+    menu_button(ui, app, "align", label, "Align", false, "arrange.align", |ui, app| {
+        mi(ui, app, "Align Left", "arrange.align", json!({"value": "left"}));
+        mi(ui, app, "Align Center", "arrange.align", json!({"value": "center"}));
+        mi(ui, app, "Align Right", "arrange.align", json!({"value": "right"}));
     });
 }
 
@@ -2515,7 +2640,7 @@ fn shape_format(app: &mut WordApp, ui: &mut Ui) {
         wrap_menu(ui, app);
         stack(ui, |ui| {
             rotate_menu(ui, app, Some("Rotate"));
-            small(ui, app, "align", Some("Align"), "Align", "arrange.align", json!({}), false);
+            align_menu(ui, app, Some("Align"));
         });
     });
     group(ui, "Size", None, app, |ui, app| {
@@ -2691,7 +2816,7 @@ fn picture_format(app: &mut WordApp, ui: &mut Ui) {
         wrap_menu(ui, app);
         stack(ui, |ui| {
             rotate_menu(ui, app, Some("Rotate"));
-            small(ui, app, "align", Some("Align"), "Align", "arrange.align", json!({}), false);
+            align_menu(ui, app, Some("Align"));
             group_menu(ui, app, Some("Group"));
         });
     });
@@ -3237,6 +3362,24 @@ mod tests {
         app.session.run("select.collapse", &json!({"end": true})).unwrap();
         app.session.run("text.insert", &json!({"text": "x"})).unwrap();
         assert!(!contextual_tabs(&app.session).contains(&"Chart Design"));
+    }
+
+    /// The Header & Footer tab shows only while a header or footer is edited, its Link to Previous
+    /// follows the section, and the Align and paste menus exist in the right-click and ribbon.
+    #[test]
+    fn header_footer_tab_appears_in_a_header_and_links_by_section() {
+        let mut app = crate::WordApp::new(Session::new(wordcraft_doc::Document::new()), Default::default());
+        assert!(!contextual_tabs(&app.session).contains(&"Header & Footer"));
+        app.run("text.insert", json!({"text": "um"})).unwrap();
+        app.run("layout.break", json!({"kind": "nextPage"})).unwrap();
+        app.run("text.insert", json!({"text": "dois"})).unwrap();
+        app.run("insert.editHeader", json!({"page": 1})).unwrap();
+        assert!(contextual_tabs(&app.session).contains(&"Header & Footer"));
+        let st = app.session.run("hf.state", &json!({})).unwrap();
+        assert_eq!(st["section"], 1);
+        assert_eq!(st["canLink"], true);
+        app.run("insert.closeHeader", json!({})).unwrap();
+        assert!(!contextual_tabs(&app.session).contains(&"Header & Footer"));
     }
 
     /// No group's content runs into its label: View › Show stacked four check boxes in a column

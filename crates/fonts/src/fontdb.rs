@@ -235,6 +235,14 @@ impl FontFace {
         use skrifa::raw::TableProvider;
         self.skrifa().is_some_and(|f| f.gsub().is_ok())
     }
+    /// Does the face's GSUB list OpenType script `tag` (`b"mym2"`, `b"khmr"`…)? A face that only
+    /// maps a script's letters, like a catch-all pan-Unicode face, draws it unshaped.
+    pub fn gsub_has_script(&self, tag: &[u8; 4]) -> bool {
+        use skrifa::raw::TableProvider;
+        self.skrifa().is_some_and(|f| {
+            f.gsub().ok().and_then(|g| g.script_list().ok()).is_some_and(|l| l.script_records().iter().any(|r| r.script_tag().to_be_bytes() == *tag))
+        })
+    }
     /// Units per em.
     pub fn units_per_em(&self) -> f64 {
         self.upem

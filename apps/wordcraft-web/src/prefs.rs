@@ -60,7 +60,8 @@ mod tests {
         WordApp::new(wordcraft_engine::Session::new(wordcraft_engine::sample::sample_document()), Services::default())
     }
 
-    /// #2132: dark mode chosen on one visit is there after a reload.
+    /// #2132: a theme chosen on one visit is there after a reload. Nider Text starts dark, so the
+    /// visit picks light (any theme other than the default shows the same thing).
     #[test]
     fn dark_mode_survives_reload() {
         let mut first = app();
@@ -68,12 +69,12 @@ mod tests {
         let initial = sync.changed(&first);
         assert!(initial.is_some(), "first frame stores the preferences");
         assert_eq!(sync.changed(&first), None, "unchanged preferences are not rewritten");
-        first.run("ui.theme", json!({"value": "dark"})).unwrap();
+        first.run("ui.theme", json!({"value": "light"})).unwrap();
         let stored = sync.changed(&first).expect("the theme change is stored");
 
         let mut reloaded = app();
         restore(&mut reloaded, Some(&stored));
-        assert_eq!(reloaded.ui.theme, wordcraft_ui_egui::theme::Appearance::Dark);
+        assert_eq!(reloaded.ui.theme, wordcraft_ui_egui::theme::Appearance::Light);
         assert_eq!(PrefsSync::new(Some(stored)).changed(&reloaded), None, "restoring doesn't write back");
     }
 
@@ -82,7 +83,7 @@ mod tests {
         for junk in [None, Some(""), Some("not json"), Some("[1,2]"), Some("{\"theme\":42}")] {
             let mut a = app();
             restore(&mut a, junk);
-            assert_eq!(a.ui.theme, wordcraft_ui_egui::theme::Appearance::System, "junk keeps the default appearance");
+            assert_eq!(a.ui.theme, UiState::default().theme, "junk keeps the default appearance");
         }
     }
 }

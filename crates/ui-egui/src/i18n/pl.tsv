@@ -2703,3 +2703,21 @@ preview	Title	Tytuł
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	Wpisz rozmiar w dowolnej jednostce, np. 5 cm lub 300 px. Druga strona dopasuje się, więc obraz zachowa proporcje.
 
 	Import…	Importuj…
+	Go to Header	Przejdź do nagłówka
+	Go to Footer	Przejdź do stopki
+	Header from Top	Nagłówek od góry
+	Footer from Bottom	Stopka od dołu
+	Document Info	Informacje o dokumencie
+	Show Styles Panel	Pokaż panel stylów
+	Hide Styles Panel	Zwiń panel stylów
+	saved automatically	zapisano automatycznie
+	Continue from Previous Section	Kontynuuj od poprzedniej sekcji
+	Start at 1	Zacznij od 1
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Wersja {version}
+	Text editor and book layout.	Edytor tekstu i skład książek.
+	Researcher needs an online service; WordCraft keeps your documents offline.	Badacz wymaga usługi online; WordCraft przechowuje dokumenty offline.
+	charts and diagrams can't be moved or resized yet	wykresów i diagramów nie można jeszcze przesuwać ani zmieniać ich rozmiaru
+	drop caps can't go in a table	inicjał nie może znajdować się w tabeli
+	page and section breaks go in the main text, not in a header or footer	podziały stron i sekcji umieszcza się w tekście głównym, nie w nagłówku ani stopce
+	a section break can't go in a table or text box; put the caret in the text outside it	podziału sekcji nie można wstawić w tabeli ani polu tekstowym; ustaw kursor w tekście poza nim

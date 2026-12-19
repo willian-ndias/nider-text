@@ -794,12 +794,15 @@ mod tests {
             assert!(img.pixels.iter().any(|p| p.a() == 0), "{key}: transparent paper");
             for t in [Tokens::light(), Tokens::dark()] {
                 let (bg, fg) = (t.input, t.text);
-                let (lo, hi) = (bg.r().min(fg.r()), bg.r().max(fg.r()));
                 for p in &img.pixels {
                     let a = p.a();
                     let c = [mix(fg.r(), bg.r(), a), mix(fg.g(), bg.g(), a), mix(fg.b(), bg.b(), a)];
-                    assert!(c[0] == c[1] && c[1] == c[2], "{key}: a grey, not {c:?}");
-                    assert!((lo..=hi).contains(&c[0]), "{key}: between the tile and the text colour, not {c:?}");
+                    // Nider's greys carry a slight blue cast, so each channel is checked against
+                    // the same channel of the tile and the text: the ink is only ever a blend of
+                    // the two theme colours, never a red or teal of its own.
+                    for (k, (bgc, fgc)) in [(bg.r(), fg.r()), (bg.g(), fg.g()), (bg.b(), fg.b())].into_iter().enumerate() {
+                        assert!((bgc.min(fgc)..=bgc.max(fgc)).contains(&c[k]), "{key}: between the tile and the text colour, not {c:?}");
+                    }
                 }
             }
         }

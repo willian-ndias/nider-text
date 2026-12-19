@@ -19,6 +19,12 @@ pub struct Splash {
     close_at: f64,
 }
 
+impl Default for Splash {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Splash {
     pub fn new() -> Self {
         Self { start: None, closing: false, close_at: 0.0 }
@@ -34,10 +40,7 @@ impl Splash {
             self.close_at = now;
         }
         let skip = ctx.input(|i| {
-            i.pointer.any_released()
-                || i.key_pressed(egui::Key::Escape)
-                || i.key_pressed(egui::Key::Enter)
-                || i.key_pressed(egui::Key::Space)
+            i.pointer.any_released() || i.key_pressed(egui::Key::Escape) || i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Space)
         });
         if skip && !self.closing {
             self.closing = true;
@@ -48,69 +51,61 @@ impl Splash {
                 || i.consume_key(egui::Modifiers::NONE, egui::Key::Enter)
                 || i.consume_key(egui::Modifiers::NONE, egui::Key::Space)
         });
-        let opacity = if self.closing {
-            (1.0 - ((now - self.close_at) / FADE_OUT) as f32).clamp(0.0, 1.0)
-        } else {
-            (elapsed / FADE_IN) as f32
-        }
-        .clamp(0.0, 1.0);
+        let opacity =
+            if self.closing { (1.0 - ((now - self.close_at) / FADE_OUT) as f32).clamp(0.0, 1.0) } else { (elapsed / FADE_IN) as f32 }.clamp(0.0, 1.0);
         if self.closing && opacity <= 0.01 {
             return false;
         }
         let progress = ease_in_out((elapsed / HOLD).clamp(0.0, 1.0) as f32);
         let accent = crate::theme::BRAND_CYAN;
         let screen = ctx.content_rect();
-        egui::Area::new(egui::Id::new("nider_splash"))
-            .order(egui::Order::Foreground)
-            .fixed_pos(screen.min)
-            .sense(Sense::click())
-            .show(ctx, |ui| {
-                ui.set_min_size(screen.size());
-                let _ = ui.allocate_rect(screen, Sense::click());
-                let painter = ui.painter();
-                painter.rect_filled(screen, 0.0, with_alpha(Color32::from_rgb(0x05, 0x08, 0x0B), 0.92 * opacity));
-                let card = Rect::from_center_size(screen.center(), vec2(412.0, 430.0));
-                painter.rect(
-                    card,
-                    CornerRadius::same(28),
-                    with_alpha(Color32::from_rgb(0x16, 0x1A, 0x21), opacity),
-                    Stroke::new(1.0, with_alpha(Color32::from_rgb(0x3A, 0x41, 0x4B), opacity)),
-                    egui::StrokeKind::Inside,
-                );
-                let hex_c = pos2(card.center().x, card.min.y + 44.0 + 75.0);
-                paint_hex(painter, hex_c, 70.0, elapsed as f32, accent, opacity);
-                let icon = Rect::from_center_size(hex_c, vec2(104.0, 104.0));
-                crate::chrome::paint_brand_icon(ctx, painter, icon);
+        egui::Area::new(egui::Id::new("nider_splash")).order(egui::Order::Foreground).fixed_pos(screen.min).sense(Sense::click()).show(ctx, |ui| {
+            ui.set_min_size(screen.size());
+            let _ = ui.allocate_rect(screen, Sense::click());
+            let painter = ui.painter();
+            painter.rect_filled(screen, 0.0, with_alpha(Color32::from_rgb(0x05, 0x08, 0x0B), 0.92 * opacity));
+            let card = Rect::from_center_size(screen.center(), vec2(412.0, 430.0));
+            painter.rect(
+                card,
+                CornerRadius::same(28),
+                with_alpha(Color32::from_rgb(0x16, 0x1A, 0x21), opacity),
+                Stroke::new(1.0, with_alpha(Color32::from_rgb(0x3A, 0x41, 0x4B), opacity)),
+                egui::StrokeKind::Inside,
+            );
+            let hex_c = pos2(card.center().x, card.min.y + 44.0 + 75.0);
+            paint_hex(painter, hex_c, 70.0, elapsed as f32, accent, opacity);
+            let icon = Rect::from_center_size(hex_c, vec2(104.0, 104.0));
+            crate::chrome::paint_brand_icon(ctx, painter, icon);
 
-                let title = pos2(card.center().x, hex_c.y + 75.0 + 22.0);
-                painter.text(title, Align2::CENTER_TOP, "Nider Text", semibold(30.0), with_alpha(Color32::from_rgb(0xF5, 0xF2, 0xEC), opacity));
-                painter.text(
-                    pos2(title.x, title.y + 38.0),
-                    Align2::CENTER_TOP,
-                    format!("by {SITE}"),
-                    egui::FontId::proportional(14.0),
-                    with_alpha(Color32::from_rgb(0xB8, 0xB4, 0xAE), opacity),
-                );
-                let bar = Rect::from_center_size(pos2(card.center().x, title.y + 38.0 + 24.0 + 8.0), vec2(220.0, 6.0));
-                painter.rect_filled(bar, 3.0, with_alpha(Color32::from_rgb(0xFF, 0xFF, 0xFF), 0.12 * opacity));
-                let fill = Rect::from_min_size(bar.min, vec2(bar.width() * progress, bar.height()));
-                painter.rect_filled(fill, 3.0, with_alpha(accent, opacity));
-                painter.text(
-                    pos2(card.center().x, bar.max.y + 10.0),
-                    Align2::CENTER_TOP,
-                    "Carregando…",
-                    egui::FontId::proportional(12.0),
-                    with_alpha(Color32::from_rgb(0x8A, 0x93, 0x9C), opacity),
-                );
-                let version = env!("CARGO_PKG_VERSION");
-                painter.text(
-                    pos2(card.center().x, card.max.y - 30.0),
-                    Align2::CENTER_BOTTOM,
-                    format!("{AUTHOR}  ·  {EMAIL}  ·  v{version}"),
-                    egui::FontId::proportional(11.0),
-                    with_alpha(Color32::from_rgb(0x8A, 0x93, 0x9C), opacity),
-                );
-            });
+            let title = pos2(card.center().x, hex_c.y + 75.0 + 22.0);
+            painter.text(title, Align2::CENTER_TOP, "Nider Text", semibold(30.0), with_alpha(Color32::from_rgb(0xF5, 0xF2, 0xEC), opacity));
+            painter.text(
+                pos2(title.x, title.y + 38.0),
+                Align2::CENTER_TOP,
+                format!("by {SITE}"),
+                egui::FontId::proportional(14.0),
+                with_alpha(Color32::from_rgb(0xB8, 0xB4, 0xAE), opacity),
+            );
+            let bar = Rect::from_center_size(pos2(card.center().x, title.y + 38.0 + 24.0 + 8.0), vec2(220.0, 6.0));
+            painter.rect_filled(bar, 3.0, with_alpha(Color32::from_rgb(0xFF, 0xFF, 0xFF), 0.12 * opacity));
+            let fill = Rect::from_min_size(bar.min, vec2(bar.width() * progress, bar.height()));
+            painter.rect_filled(fill, 3.0, with_alpha(accent, opacity));
+            painter.text(
+                pos2(card.center().x, bar.max.y + 10.0),
+                Align2::CENTER_TOP,
+                "Carregando…",
+                egui::FontId::proportional(12.0),
+                with_alpha(Color32::from_rgb(0x8A, 0x93, 0x9C), opacity),
+            );
+            let version = env!("CARGO_PKG_VERSION");
+            painter.text(
+                pos2(card.center().x, card.max.y - 30.0),
+                Align2::CENTER_BOTTOM,
+                format!("{AUTHOR}  ·  {EMAIL}  ·  v{version}"),
+                egui::FontId::proportional(11.0),
+                with_alpha(Color32::from_rgb(0x8A, 0x93, 0x9C), opacity),
+            );
+        });
         ctx.request_repaint();
         true
     }

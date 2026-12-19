@@ -2288,3 +2288,21 @@
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	5 cm や 300 px など、任意の単位でサイズを入力します。もう一方の辺も合わせて変わるため、図の縦横比は保たれます。
 
 	Import…	インポート…
+	Go to Header	ヘッダーへ移動
+	Go to Footer	フッターへ移動
+	Header from Top	上からのヘッダー位置
+	Footer from Bottom	下からのフッター位置
+	Document Info	文書情報
+	Show Styles Panel	スタイルパネルを表示
+	Hide Styles Panel	スタイルパネルを折りたたむ
+	saved automatically	自動保存済み
+	Continue from Previous Section	前のセクションから続ける
+	Start at 1	1 から開始
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	バージョン {version}
+	Text editor and book layout.	テキストエディターと書籍レイアウト。
+	Researcher needs an online service; WordCraft keeps your documents offline.	リサーチャーにはオンラインサービスが必要です。WordCraft は文書をオフラインで保管します。
+	charts and diagrams can't be moved or resized yet	グラフや図はまだ移動やサイズ変更ができません
+	drop caps can't go in a table	ドロップキャップは表の中に置けません
+	page and section breaks go in the main text, not in a header or footer	改ページとセクション区切りは本文に入れます。ヘッダーやフッターには入れられません
+	a section break can't go in a table or text box; put the caret in the text outside it	セクション区切りは表やテキストボックスの中に入れられません。外側の本文にカーソルを置いてください

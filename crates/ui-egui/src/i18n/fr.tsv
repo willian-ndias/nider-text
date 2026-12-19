@@ -2700,3 +2700,21 @@ template	Letter	Lettre
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	Tapez une taille dans n'importe quelle unité, par exemple 5 cm ou 300 px. L'autre côté suit, et l'image garde ses proportions.
 
 	Import…	Importer…
+	Go to Header	Aller à l’en-tête
+	Go to Footer	Aller au pied de page
+	Header from Top	En-tête depuis le haut
+	Footer from Bottom	Pied de page depuis le bas
+	Document Info	Infos du document
+	Show Styles Panel	Afficher le volet des styles
+	Hide Styles Panel	Réduire le volet des styles
+	saved automatically	enregistré automatiquement
+	Continue from Previous Section	Continuer à partir de la section précédente
+	Start at 1	Commencer à 1
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Version {version}
+	Text editor and book layout.	Éditeur de texte et mise en page de livres.
+	Researcher needs an online service; WordCraft keeps your documents offline.	Le chercheur a besoin d’un service en ligne ; WordCraft garde vos documents hors ligne.
+	charts and diagrams can't be moved or resized yet	les graphiques et diagrammes ne peuvent pas encore être déplacés ni redimensionnés
+	drop caps can't go in a table	une lettrine ne peut pas se trouver dans un tableau
+	page and section breaks go in the main text, not in a header or footer	les sauts de page et de section vont dans le texte principal, pas dans un en-tête ou un pied de page
+	a section break can't go in a table or text box; put the caret in the text outside it	un saut de section ne peut pas aller dans un tableau ou une zone de texte ; placez le curseur dans le texte à l’extérieur

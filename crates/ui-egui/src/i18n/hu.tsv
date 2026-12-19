@@ -2694,3 +2694,21 @@
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	Írj be egy méretet bármilyen mértékegységben, például 5 cm vagy 300 px. A másik oldal követi, így a kép megtartja az arányait.
 
 	Import…	Importálás…
+	Go to Header	Ugrás a élőfejre
+	Go to Footer	Ugrás az élőlábra
+	Header from Top	Élőfej a laptetőtől
+	Footer from Bottom	Élőláb a lap aljától
+	Document Info	Dokumentuminformációk
+	Show Styles Panel	Stílustábla megjelenítése
+	Hide Styles Panel	Stílustábla összecsukása
+	saved automatically	automatikusan mentve
+	Continue from Previous Section	Folytatás az előző szakaszból
+	Start at 1	Kezdés 1-től
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Verzió: {version}
+	Text editor and book layout.	Szövegszerkesztő és könyvszerkesztő.
+	Researcher needs an online service; WordCraft keeps your documents offline.	A Kutató online szolgáltatást igényel; a WordCraft offline tartja a dokumentumokat.
+	charts and diagrams can't be moved or resized yet	a diagramok és ábrák még nem mozgathatók és nem méretezhetők át
+	drop caps can't go in a table	iniciálé nem kerülhet táblázatba
+	page and section breaks go in the main text, not in a header or footer	az oldal- és szakasztörések a fő szövegbe kerülnek, nem a fejlécbe vagy láblécbe
+	a section break can't go in a table or text box; put the caret in the text outside it	szakasztörés nem kerülhet táblázatba vagy szövegmezőbe; tegye a kurzort a rajta kívüli szövegbe

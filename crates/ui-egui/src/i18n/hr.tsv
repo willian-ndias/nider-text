@@ -2698,3 +2698,21 @@ preview	Title	Naslov
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	Upišite veličinu u bilo kojoj jedinici, npr. 5 cm ili 300 px. Druga se strana prilagođava pa slika zadržava svoje proporcije.
 
 	Import…	Uvezi…
+	Go to Header	Idi na zaglavlje
+	Go to Footer	Idi na podnožje
+	Header from Top	Zaglavlje od vrha
+	Footer from Bottom	Podnožje od dna
+	Document Info	Podaci o dokumentu
+	Show Styles Panel	Prikaži ploču stilova
+	Hide Styles Panel	Sažmi ploču stilova
+	saved automatically	automatski spremljeno
+	Continue from Previous Section	Nastavi od prethodnog odjeljka
+	Start at 1	Počni od 1
+	1, 2, 3, …	1, 2, 3, …
+	Version {version}	Verzija {version}
+	Text editor and book layout.	Uređivač teksta i prijelom knjiga.
+	Researcher needs an online service; WordCraft keeps your documents offline.	Istraživač traži internetsku uslugu; WordCraft drži dokumente izvan mreže.
+	charts and diagrams can't be moved or resized yet	grafikoni i dijagrami se još ne mogu premještati ni mijenjati im veličinu
+	drop caps can't go in a table	inicijal ne može biti u tablici
+	page and section breaks go in the main text, not in a header or footer	prijelomi stranice i odjeljka idu u glavni tekst, a ne u zaglavlje ili podnožje
+	a section break can't go in a table or text box; put the caret in the text outside it	prijelom odjeljka ne može biti u tablici ili tekstnom okviru; postavite kursor u tekst izvan njega

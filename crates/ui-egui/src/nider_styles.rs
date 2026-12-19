@@ -18,6 +18,10 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
         return;
     }
     let t = Tokens::get(ui.ctx());
+    if app.ui.styles_collapsed {
+        strip(app, ui, &t);
+        return;
+    }
     let panel = egui::Panel::right("nider_styles")
         .exact_size(WIDTH)
         .resizable(false)
@@ -35,10 +39,44 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
     crate::theme::glass_sheen(&ui.ctx().layer_painter(panel.response.layer_id), card, 18.0, &t);
 }
 
+/// The folded panel: a thin glass strip with one button that opens it again.
+fn strip(app: &mut WordApp, ui: &mut Ui, t: &Tokens) {
+    egui::Panel::right("nider_styles_strip")
+        .exact_size(30.0)
+        .resizable(false)
+        .frame(
+            egui::Frame::NONE
+                .fill(t.glass)
+                .stroke(Stroke::new(1.0, t.glass_edge))
+                .corner_radius(CornerRadius::same(14))
+                .inner_margin(egui::Margin::same(4))
+                .outer_margin(egui::Margin { left: 0, right: 12, top: 0, bottom: 4 }),
+        )
+        .show(ui, |ui| {
+            let (r, resp) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::click());
+            if resp.hovered() {
+                ui.painter().rect_filled(r, 6.0, t.hover);
+            }
+            crate::icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), "stylesPane", t.text_dim, t.accent);
+            if resp.on_hover_text(tl!("Show Styles Panel")).clicked() {
+                let _ = app.run("ui.nider.stylesCollapse", json!({"value": false}));
+            }
+        });
+}
+
 fn body(app: &mut WordApp, ui: &mut Ui, t: &Tokens) {
     let state = app.session.run("format.state", &json!({})).unwrap_or_default();
     let current = state.get("style").and_then(Value::as_str).unwrap_or("Normal").to_string();
     ui.horizontal(|ui| {
+        // Fold the panel away (it comes back from the strip it leaves).
+        let (r, resp) = ui.allocate_exact_size(vec2(22.0, 20.0), Sense::click());
+        if resp.hovered() {
+            ui.painter().rect_filled(r, 5.0, t.hover);
+        }
+        ui.painter().text(r.center(), Align2::CENTER_CENTER, "›", egui::FontId::proportional(16.0), t.text_dim);
+        if resp.on_hover_text(tl!("Hide Styles Panel")).clicked() {
+            let _ = app.run("ui.nider.stylesCollapse", json!({"value": true}));
+        }
         ui.label(egui::RichText::new(tl!("Styles").to_uppercase()).font(semibold(9.5)).color(t.group_label).extra_letter_spacing(1.4));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let (r, resp) = ui.allocate_exact_size(vec2(22.0, 20.0), Sense::click());
@@ -132,5 +170,22 @@ fn card(app: &mut WordApp, ui: &mut Ui, t: &Tokens, id: &str, name: &str, size: 
     if resp.on_hover_text(name).clicked() {
         let _ = app.run("para.style", json!({"style": id}));
         app.canvas.want_focus = true;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+    use wordcraft_engine::Session;
+
+    /// The styles panel folds to a strip and opens again; the state is kept in the UI prefs.
+    #[test]
+    fn styles_panel_collapses_and_reopens() {
+        let mut app = crate::WordApp::new(Session::new(wordcraft_doc::Document::new()), Default::default());
+        assert!(!app.ui.styles_collapsed);
+        assert_eq!(app.run("ui.nider.stylesCollapse", json!({})).unwrap()["collapsed"], true);
+        assert!(app.ui.styles_collapsed);
+        app.run("ui.nider.stylesCollapse", json!({"value": false})).unwrap();
+        assert!(!app.ui.styles_collapsed);
     }
 }

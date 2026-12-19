@@ -3451,6 +3451,22 @@ fn arrange_bounds_resizes_and_moves_objects() {
     assert_eq!(box_area(&mut s).rect, n);
 }
 
+/// The Align menu (Left, Center, Right) puts the object at three different places across the
+/// text width; a plain button always centred it.
+#[test]
+fn align_left_center_right_place_an_object_across_the_text_width() {
+    let mut s = s();
+    run(&mut s, "text.insert", json!({"text": "Some text "}));
+    run(&mut s, "insert.textBox", json!({"text": "Box"}));
+    let mut xs = Vec::new();
+    for value in ["left", "center", "right"] {
+        select_box(&mut s);
+        run(&mut s, "arrange.align", json!({ "value": value }));
+        xs.push(box_area(&mut s).rect.x);
+    }
+    assert!(xs[0] < xs[1] && xs[1] < xs[2], "{xs:?}");
+}
+
 #[test]
 fn nudging_an_aligned_object_moves_it_from_where_it_is() {
     use wordcraft_doc::para::{Anchor, FloatAlign};

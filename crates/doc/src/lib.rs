@@ -984,6 +984,34 @@ impl Document {
         v
     }
 
+    /// A section whose header (or footer) in a slot is the very story the section before it
+    /// shows there becomes linked to it: no reference of its own. Files saved by earlier versions
+    /// gave every section the first section's story, so editing one header changed them all.
+    /// What each page shows stays the same.
+    pub fn unlink_repeated_headers(&mut self) {
+        fn fold(own: &mut section::HeaderSet, running: &mut section::HeaderSet) {
+            for (o, r) in [(&mut own.default, &mut running.default), (&mut own.first, &mut running.first), (&mut own.even, &mut running.even)] {
+                if o.is_some() && *o == *r {
+                    *o = None;
+                } else if o.is_some() {
+                    *r = *o;
+                }
+            }
+        }
+        let (mut headers, mut footers) = (section::HeaderSet::default(), section::HeaderSet::default());
+        for b in self.body.iter_mut() {
+            if matches!(&**b, Block::Para(p) if p.section.is_some())
+                && let Block::Para(p) = Arc::make_mut(b)
+                && let Some(sec) = p.section.as_mut()
+            {
+                fold(&mut sec.headers, &mut headers);
+                fold(&mut sec.footers, &mut footers);
+            }
+        }
+        fold(&mut self.last_section.headers, &mut headers);
+        fold(&mut self.last_section.footers, &mut footers);
+    }
+
     /// The footnote (`endnote` false) or endnote options in effect in section `sect`: its own,
     /// else the document's, else Word's defaults (footnotes at the page bottom in 1, 2, 3;
     /// endnotes at the end of the document in i, ii, iii; numbered on through the document).
