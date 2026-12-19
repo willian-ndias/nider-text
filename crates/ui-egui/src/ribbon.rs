@@ -688,10 +688,20 @@ pub(crate) const BREAK_ITEMS: [(&str, &str); 7] = [
     ("Odd Page", "oddPage"),
 ];
 
-/// Group title in the Breaks menu ("Page Breaks", "Section Breaks"): drawn as a button the
-/// same width as the items so it highlights under the mouse like them; it inserts nothing.
-fn break_heading(ui: &mut Ui, label: &str) {
-    ui.add(egui::Button::new(egui::RichText::new(tl!(label)).strong()).min_size(vec2(200.0, 0.0)));
+/// Group title in the Breaks menu ("Page Breaks", "Section Breaks"): a button the same width as
+/// the items that puts in its group's usual break (a page break; a next-page section break).
+pub(crate) fn break_heading(ui: &mut Ui, app: &mut WordApp, label: &str, kind: &str) {
+    if ui.add(egui::Button::new(egui::RichText::new(tl!(label)).strong()).min_size(vec2(200.0, 0.0))).clicked() {
+        run_break(app, kind);
+        ui.close();
+    }
+}
+
+fn run_break(app: &mut WordApp, kind: &str) {
+    if app.run("layout.break", json!({"kind": kind})).is_err() {
+        app.status(tl!("A section break goes in the main text, outside tables, text boxes, headers and footers."));
+    }
+    app.canvas.want_focus = true;
 }
 
 pub(crate) fn break_item(ui: &mut Ui, app: &mut WordApp, label: &str, kind: &str) {
@@ -704,10 +714,7 @@ pub(crate) fn break_item(ui: &mut Ui, app: &mut WordApp, label: &str, kind: &str
         _ => String::new(),
     };
     if ui.add(egui::Button::new(tl!(label)).shortcut_text(sc).min_size(vec2(200.0, 0.0))).clicked() {
-        if app.run("layout.break", json!({"kind": kind})).is_err() {
-            app.status(tl!("A section break goes in the main text, outside tables, text boxes, headers and footers."));
-        }
-        app.canvas.want_focus = true;
+        run_break(app, kind);
         ui.close();
     }
 }
@@ -1888,11 +1895,11 @@ fn layout(app: &mut WordApp, ui: &mut Ui) {
         stack(ui, |ui| {
             menu_button(ui, app, "breaks", Some("Breaks"), "Breaks", false, "layout.break", |ui, app| {
                 let (page, section) = BREAK_ITEMS.split_at(3);
-                break_heading(ui, "Page Breaks");
+                break_heading(ui, app, "Page Breaks", "page");
                 for (label, kind) in page {
                     break_item(ui, app, label, kind);
                 }
-                break_heading(ui, "Section Breaks");
+                break_heading(ui, app, "Section Breaks", "nextPage");
                 for (label, kind) in section {
                     break_item(ui, app, label, kind);
                 }

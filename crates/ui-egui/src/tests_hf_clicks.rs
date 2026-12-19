@@ -199,3 +199,27 @@ fn every_break_is_enabled_in_a_new_document_and_in_a_header() {
         assert!(text.contains('\u{000C}'), "the page break went in (header: {in_header}): {text:?}");
     }
 }
+
+/// The group titles of Layout › Breaks put in their group's usual break: "Page Breaks" a page
+/// break, "Section Breaks" a next-page section break.
+#[test]
+fn break_menu_titles_insert_their_break() {
+    for (title, kind) in [("Page Breaks", "page"), ("Section Breaks", "nextPage")] {
+        let mut a = WordApp::new(Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        a.run("file.new", json!({})).unwrap();
+        a.run("text.insert", json!({"text": "Hello"})).unwrap();
+        let sections = a.session.doc.sections().len();
+        let mut h = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(400.0, 200.0))
+            .build_ui_state(move |ui, app: &mut WordApp| crate::ribbon::break_heading(ui, app, title, kind), a);
+        h.run_steps(2);
+        h.get_by(move |n: &egui_kittest::kittest::AccessKitNode<'_>| n.label().is_some_and(|l| l.trim() == title)).click();
+        h.run_steps(2);
+        let s = &h.state().session;
+        if kind == "page" {
+            assert!(s.doc.plain_text(s.sel.focus.story).contains('\u{000C}'), "{title} put in a page break");
+        } else {
+            assert_eq!(s.doc.sections().len(), sections + 1, "{title} put in a section break");
+        }
+    }
+}
