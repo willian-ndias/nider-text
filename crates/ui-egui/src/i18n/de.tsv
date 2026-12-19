@@ -2319,3 +2319,8 @@
 	Even Page Footer	Gerade Fußzeile
 	Odd Page Header	Ungerade Kopfzeile
 	Odd Page Footer	Ungerade Fußzeile
+	Section Break (Next Page)	Abschnittsumbruch (Nächste Seite)
+	Section Break (Continuous)	Abschnittsumbruch (Fortlaufend)
+	Section Break (Even Page)	Abschnittsumbruch (Gerade Seite)
+	Section Break (Odd Page)	Abschnittsumbruch (Ungerade Seite)
+	Section Break (Next Column)	Abschnittsumbruch (Spalte)

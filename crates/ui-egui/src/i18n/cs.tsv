@@ -2719,3 +2719,8 @@ preview	Title	Ukázka
 	Even Page Footer	Zápatí sudé stránky
 	Odd Page Header	Záhlaví liché stránky
 	Odd Page Footer	Zápatí liché stránky
+	Section Break (Next Page)	Konec oddílu (Další stránka)
+	Section Break (Continuous)	Konec oddílu (Navazující)
+	Section Break (Even Page)	Konec oddílu (Sudá stránka)
+	Section Break (Odd Page)	Konec oddílu (Lichá stránka)
+	Section Break (Next Column)	Konec oddílu (Sloupec)

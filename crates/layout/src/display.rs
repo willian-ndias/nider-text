@@ -172,6 +172,13 @@ pub struct DisplayOptions {
     /// Leave this object out of the page: while it is dragged, the preview under the pointer
     /// stands in for it, so the page must not also show it where it was.
     pub hide_object: Option<wordcraft_doc::Pos>,
+    /// Puts the English names of on-screen break marks ("Page Break", "Section Break (Next
+    /// Page)") in the interface language; the default leaves them in English.
+    pub mark_label: fn(&str) -> String,
+}
+
+fn english_mark_label(s: &str) -> String {
+    s.to_string()
 }
 
 impl Default for DisplayOptions {
@@ -186,6 +193,7 @@ impl Default for DisplayOptions {
             hide_ink: false,
             revisions: MarkupOptions::default(),
             hide_object: None,
+            mark_label: english_mark_label,
         }
     }
 }
@@ -1220,19 +1228,9 @@ fn lines(
                     }
                     ClKind::LineBreak if marks.paragraphs => out.push(Draw::Mark { x: cx + 1.0, baseline: base, size, ch: '↵', color: None }),
                     ClKind::PageBreak | ClKind::ColumnBreak if marks.paragraphs => {
-                        let label = if c.kind == ClKind::PageBreak { '⤓' } else { '⇥' };
-                        out.push(Draw::Line {
-                            x0: cx + 2.0,
-                            y0: base - size * 0.3,
-                            x1: x + line.right,
-                            y1: base - size * 0.3,
-                            width: 0.5,
-                            color: Rgb(0x60, 0x60, 0x60),
-                            stroke: Stroke::Dotted,
-                            alpha,
-                            text_bg: None,
-                        });
-                        out.push(Draw::Mark { x: cx + 1.0, baseline: base, size, ch: label, color: None });
+                        // As in Word: a dotted rule with the break's name in the middle.
+                        let name = if c.kind == ClKind::PageBreak { "Page Break" } else { "Column Break" };
+                        labelled_rule(&(opts.mark_label)(name), cx + 2.0, x + line.right, base, size, 1, alpha, out);
                     }
                     _ => {}
                 }
@@ -1266,7 +1264,7 @@ fn lines(
                 // The last paragraph of a section ends in a section break instead of a plain ¶.
                 if let Some(start) = section_break_after(doc, story, path) {
                     let (x0, x1) = if line.rtl { (x + line.left, ex - 2.0) } else { (ex + 2.0, x + line.right) };
-                    section_break_mark(start, x0, x1, base, size, alpha, out);
+                    labelled_rule(&(opts.mark_label)(section_break_label(start)), x0, x1, base, size, 2, alpha, out);
                 } else {
                     out.push(Draw::Mark { x: mx, baseline: base, size, ch: '¶', color });
                 }
@@ -1310,10 +1308,11 @@ pub fn mark_text_width(text: &str, size: f32) -> f32 {
     text.chars().map(|c| face.advance(face.glyph_for(c)) as f32 * k).sum()
 }
 
-/// A section break mark between `x0` and `x1`: a dotted double rule with the break's name centred
-/// in it (just the name when there is no room for the rule).
-fn section_break_mark(start: SectionStart, x0: f32, x1: f32, base: f32, size: f32, alpha: f32, out: &mut Vec<Draw>) {
-    let text = section_break_label(start);
+/// A break mark between `x0` and `x1`: a dotted rule (`rules` = 1 for a page or column break, 2
+/// for a section break) with the break's name centred in it (just the name when there is no
+/// room for the rule).
+#[allow(clippy::too_many_arguments)]
+fn labelled_rule(text: &str, x0: f32, x1: f32, base: f32, size: f32, rules: u8, alpha: f32, out: &mut Vec<Draw>) {
     let lsize = (size * 0.8).clamp(6.0, 11.0);
     let w = mark_text_width(text, lsize);
     let gap = lsize * 0.4;
@@ -1325,7 +1324,8 @@ fn section_break_mark(start: SectionStart, x0: f32, x1: f32, base: f32, size: f3
     }
     let tx = (x0 + x1 - w) / 2.0;
     for (a, b) in [(x0, tx - gap), (tx + w + gap, x1)] {
-        for y in [mid - 1.2, mid + 1.2] {
+        let ys: &[f32] = if rules == 2 { &[mid - 1.2, mid + 1.2] } else { &[mid] };
+        for &y in ys {
             out.push(Draw::Line { x0: a, y0: y, x1: b, y1: y, width: 0.5, color, stroke: Stroke::Dotted, alpha, text_bg: None });
         }
     }

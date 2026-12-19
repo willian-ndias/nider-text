@@ -2332,3 +2332,8 @@
 	Even Page Footer	偶数页页脚
 	Odd Page Header	奇数页页眉
 	Odd Page Footer	奇数页页脚
+	Section Break (Next Page)	分节符 (下一页)
+	Section Break (Continuous)	分节符 (连续)
+	Section Break (Even Page)	分节符 (偶数页)
+	Section Break (Odd Page)	分节符 (奇数页)
+	Section Break (Next Column)	分节符 (栏)

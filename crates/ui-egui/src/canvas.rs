@@ -3419,6 +3419,8 @@ fn page_render_options(app: &WordApp, dim_body: bool) -> wordcraft_render::Rende
     // Ink Replay draws the ink itself, stroke by stroke, over pages without it.
     opts.display.hide_ink = app.session.view.hide_ink || app.session.view.draw.replay;
     opts.display.revisions = app.session.prefs.markup.clone();
+    // Break marks ("Page Break", "Section Break (Next Page)") read in the interface language.
+    opts.display.mark_label = |s| crate::i18n::t(s).to_string();
     opts.dark = app.session.view.dark_mode;
     opts.dark_paper = wordcraft_render::DARK_PAPER;
     opts.display.dim_header = !dim_body;

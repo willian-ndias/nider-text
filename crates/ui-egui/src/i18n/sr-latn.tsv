@@ -2330,3 +2330,8 @@
 	Even Page Footer	Podnožje parne stranice
 	Odd Page Header	Zaglavlje neparne stranice
 	Odd Page Footer	Podnožje neparne stranice
+	Section Break (Next Page)	Prekid odeljka (Sledeća strana)
+	Section Break (Continuous)	Prekid odeljka (Neprekidno)
+	Section Break (Even Page)	Prekid odeljka (Parna strana)
+	Section Break (Odd Page)	Prekid odeljka (Neparna strana)
+	Section Break (Next Column)	Prekid odeljka (Kolona)

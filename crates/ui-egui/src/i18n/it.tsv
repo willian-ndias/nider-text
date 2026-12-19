@@ -2736,3 +2736,8 @@ preview	Title	Esempio
 	Even Page Footer	Piè di pagina pagina pari
 	Odd Page Header	Intestazione pagina dispari
 	Odd Page Footer	Piè di pagina pagina dispari
+	Section Break (Next Page)	Interruzione di sezione (Pagina successiva)
+	Section Break (Continuous)	Interruzione di sezione (Continua)
+	Section Break (Even Page)	Interruzione di sezione (Pagina pari)
+	Section Break (Odd Page)	Interruzione di sezione (Pagina dispari)
+	Section Break (Next Column)	Interruzione di sezione (Colonna)

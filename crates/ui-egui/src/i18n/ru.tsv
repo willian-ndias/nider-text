@@ -2725,3 +2725,8 @@ preview	Title	Пример
 	Even Page Footer	Нижний колонтитул чётной страницы
 	Odd Page Header	Верхний колонтитул нечётной страницы
 	Odd Page Footer	Нижний колонтитул нечётной страницы
+	Section Break (Next Page)	Разрыв раздела (Следующая страница)
+	Section Break (Continuous)	Разрыв раздела (Непрерывный)
+	Section Break (Even Page)	Разрыв раздела (Чётная страница)
+	Section Break (Odd Page)	Разрыв раздела (Нечётная страница)
+	Section Break (Next Column)	Разрыв раздела (Столбец)

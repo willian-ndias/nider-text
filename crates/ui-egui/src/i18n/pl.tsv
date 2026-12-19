@@ -2732,3 +2732,8 @@ preview	Title	Tytuł
 	Even Page Footer	Stopka strony parzystej
 	Odd Page Header	Nagłówek strony nieparzystej
 	Odd Page Footer	Stopka strony nieparzystej
+	Section Break (Next Page)	Podział sekcji (Następna strona)
+	Section Break (Continuous)	Podział sekcji (Ciągły)
+	Section Break (Even Page)	Podział sekcji (Strona parzysta)
+	Section Break (Odd Page)	Podział sekcji (Strona nieparzysta)
+	Section Break (Next Column)	Podział sekcji (Kolumna)

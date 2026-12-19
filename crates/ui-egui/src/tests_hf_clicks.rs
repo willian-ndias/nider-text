@@ -162,6 +162,12 @@ fn the_header_tab_is_only_for_headers_and_footers() {
     assert!(crate::ribbon::contextual_tabs(&a.session).contains(&"Header & Footer"));
 }
 
+/// A Breaks item's accessible name: its label, then its shortcut when it has one ("Page Ctrl+Enter").
+fn is_item(name: &str, label: &str) -> bool {
+    let name = name.trim();
+    name == label || name.strip_prefix(label).is_some_and(|rest| rest.starts_with(char::is_whitespace))
+}
+
 /// Every item of Layout › Breaks is enabled in a new document and in a header, and clicking
 /// Page there puts the break in.
 #[test]
@@ -183,10 +189,10 @@ fn every_break_is_enabled_in_a_new_document_and_in_a_header() {
         );
         h.run_steps(2);
         for (label, _) in crate::ribbon::BREAK_ITEMS {
-            let node = h.get_by(move |n: &egui_kittest::kittest::AccessKitNode<'_>| n.label().is_some_and(|l| l.trim() == label));
+            let node = h.get_by(move |n: &egui_kittest::kittest::AccessKitNode<'_>| n.label().is_some_and(|l| is_item(&l, label)));
             assert!(!node.accesskit_node().is_disabled(), "{label} enabled (header: {in_header})");
         }
-        h.get_by(|n: &egui_kittest::kittest::AccessKitNode<'_>| n.label().is_some_and(|l| l.trim() == "Page")).click();
+        h.get_by(|n: &egui_kittest::kittest::AccessKitNode<'_>| n.label().is_some_and(|l| is_item(&l, "Page"))).click();
         h.run_steps(2);
         let s = &h.state().session;
         let text = s.doc.plain_text(s.sel.focus.story);

@@ -2727,3 +2727,8 @@ preview	Title	Naslov
 	Even Page Footer	Podnožje parne stranice
 	Odd Page Header	Zaglavlje neparne stranice
 	Odd Page Footer	Podnožje neparne stranice
+	Section Break (Next Page)	Prijelom odjeljka (Sljedeća stranica)
+	Section Break (Continuous)	Prijelom odjeljka (Neprekinuto)
+	Section Break (Even Page)	Prijelom odjeljka (Parna stranica)
+	Section Break (Odd Page)	Prijelom odjeljka (Neparna stranica)
+	Section Break (Next Column)	Prijelom odjeljka (Stupac)

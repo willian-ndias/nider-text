@@ -2724,3 +2724,8 @@ preview	Title	Örnek
 	Even Page Footer	Çift Sayfa Alt Bilgisi
 	Odd Page Header	Tek Sayfa Üst Bilgisi
 	Odd Page Footer	Tek Sayfa Alt Bilgisi
+	Section Break (Next Page)	Bölüm Sonu (Sonraki Sayfa)
+	Section Break (Continuous)	Bölüm Sonu (Sürekli)
+	Section Break (Even Page)	Bölüm Sonu (Çift Sayfa)
+	Section Break (Odd Page)	Bölüm Sonu (Tek Sayfa)
+	Section Break (Next Column)	Bölüm Sonu (Sütun)

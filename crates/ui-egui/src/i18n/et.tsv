@@ -2354,3 +2354,8 @@
 	Even Page Footer	Paarislehe jalus
 	Odd Page Header	Paaritu lehe päis
 	Odd Page Footer	Paaritu lehe jalus
+	Section Break (Next Page)	Jaotisepiir (Järgmine leht)
+	Section Break (Continuous)	Jaotisepiir (Pidev)
+	Section Break (Even Page)	Jaotisepiir (Paarisleht)
+	Section Break (Odd Page)	Jaotisepiir (Paaritu leht)
+	Section Break (Next Column)	Jaotisepiir (Veerg)

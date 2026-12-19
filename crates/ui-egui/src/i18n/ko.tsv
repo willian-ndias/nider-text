@@ -2571,3 +2571,8 @@ preview	Title	제목
 	Even Page Footer	짝수 페이지 바닥글
 	Odd Page Header	홀수 페이지 머리글
 	Odd Page Footer	홀수 페이지 바닥글
+	Section Break (Next Page)	구역 나누기 (다음 페이지)
+	Section Break (Continuous)	구역 나누기 (연속)
+	Section Break (Even Page)	구역 나누기 (짝수 페이지)
+	Section Break (Odd Page)	구역 나누기 (홀수 페이지)
+	Section Break (Next Column)	구역 나누기 (열)

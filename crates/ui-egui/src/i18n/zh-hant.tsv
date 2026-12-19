@@ -2318,3 +2318,8 @@
 	Even Page Footer	偶數頁頁尾
 	Odd Page Header	奇數頁頁首
 	Odd Page Footer	奇數頁頁尾
+	Section Break (Next Page)	分節符號 (下一頁)
+	Section Break (Continuous)	分節符號 (接續本頁)
+	Section Break (Even Page)	分節符號 (偶數頁)
+	Section Break (Odd Page)	分節符號 (奇數頁)
+	Section Break (Next Column)	分節符號 (欄)

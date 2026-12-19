@@ -688,8 +688,22 @@ pub(crate) const BREAK_ITEMS: [(&str, &str); 7] = [
     ("Odd Page", "oddPage"),
 ];
 
+/// Group title in the Breaks menu ("Page Breaks", "Section Breaks"): drawn as a button the
+/// same width as the items so it highlights under the mouse like them; it inserts nothing.
+fn break_heading(ui: &mut Ui, label: &str) {
+    ui.add(egui::Button::new(egui::RichText::new(tl!(label)).strong()).min_size(vec2(200.0, 0.0)));
+}
+
 pub(crate) fn break_item(ui: &mut Ui, app: &mut WordApp, label: &str, kind: &str) {
-    if ui.add(egui::Button::new(tl!(label)).min_size(vec2(200.0, 0.0))).clicked() {
+    // The three plain breaks run the same commands as their keys; show those keys like `mi` does.
+    let sc = match kind {
+        "page" => crate::widgets::shortcut_text(app, "text.pageBreak"),
+        "column" => crate::widgets::shortcut_text(app, "text.columnBreak"),
+        "textWrapping" => crate::widgets::shortcut_text(app, "text.lineBreak"),
+        "nextPage" => crate::widgets::shortcut_text(app, "layout.sectionBreakNextPage"),
+        _ => String::new(),
+    };
+    if ui.add(egui::Button::new(tl!(label)).shortcut_text(sc).min_size(vec2(200.0, 0.0))).clicked() {
         if app.run("layout.break", json!({"kind": kind})).is_err() {
             app.status(tl!("A section break goes in the main text, outside tables, text boxes, headers and footers."));
         }
@@ -1874,11 +1888,11 @@ fn layout(app: &mut WordApp, ui: &mut Ui) {
         stack(ui, |ui| {
             menu_button(ui, app, "breaks", Some("Breaks"), "Breaks", false, "layout.break", |ui, app| {
                 let (page, section) = BREAK_ITEMS.split_at(3);
-                ui.label(egui::RichText::new(tl!("Page Breaks")).strong());
+                break_heading(ui, "Page Breaks");
                 for (label, kind) in page {
                     break_item(ui, app, label, kind);
                 }
-                ui.label(egui::RichText::new(tl!("Section Breaks")).strong());
+                break_heading(ui, "Section Breaks");
                 for (label, kind) in section {
                     break_item(ui, app, label, kind);
                 }

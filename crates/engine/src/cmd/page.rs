@@ -31,6 +31,10 @@ pub fn specs() -> Vec<CommandSpec> {
             ),
         CommandSpec::new("layout.break", "Breaks", "Layout › Page Setup", breaks)
             .params(r#"{"kind": "page|column|textWrapping|nextPage|continuous|evenPage|oddPage"}"#),
+        CommandSpec::new("layout.sectionBreakNextPage", "Section Break (Next Page)", "Layout › Breaks", |s, _| {
+            breaks(s, &serde_json::json!({"kind": "nextPage"}))
+        })
+        .key("Mod+Alt+Enter"),
         CommandSpec::new("layout.lineNumbers", "Line Numbers", "Layout › Page Setup", line_numbers).params(
             r#"{"value"?: "none|continuous|restartPage|restartSection", "start"?: 1-32767, "countBy"?: 1-100, "distance"?: pt (0 = auto)}"#,
         ),

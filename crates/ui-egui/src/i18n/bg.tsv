@@ -2716,3 +2716,8 @@
 	Even Page Footer	Долен колонтитул на четна страница
 	Odd Page Header	Горен колонтитул на нечетна страница
 	Odd Page Footer	Долен колонтитул на нечетна страница
+	Section Break (Next Page)	Прекъсване на раздел (Следваща страница)
+	Section Break (Continuous)	Прекъсване на раздел (Непрекъснато)
+	Section Break (Even Page)	Прекъсване на раздел (Четна страница)
+	Section Break (Odd Page)	Прекъсване на раздел (Нечетна страница)
+	Section Break (Next Column)	Прекъсване на раздел (Колона)

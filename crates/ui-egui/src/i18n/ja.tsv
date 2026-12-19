@@ -2317,3 +2317,8 @@
 	Even Page Footer	偶数ページのフッター
 	Odd Page Header	奇数ページのヘッダー
 	Odd Page Footer	奇数ページのフッター
+	Section Break (Next Page)	セクション区切り (次のページから開始)
+	Section Break (Continuous)	セクション区切り (現在の位置から開始)
+	Section Break (Even Page)	セクション区切り (偶数ページから開始)
+	Section Break (Odd Page)	セクション区切り (奇数ページから開始)
+	Section Break (Next Column)	セクション区切り (段)

@@ -2729,3 +2729,8 @@ template	Letter	Lettre
 	Even Page Footer	Pied de page de page paire
 	Odd Page Header	En-tête de page impaire
 	Odd Page Footer	Pied de page de page impaire
+	Section Break (Next Page)	Saut de section (Page suivante)
+	Section Break (Continuous)	Saut de section (Continu)
+	Section Break (Even Page)	Saut de section (Page paire)
+	Section Break (Odd Page)	Saut de section (Page impaire)
+	Section Break (Next Column)	Saut de section (Colonne)

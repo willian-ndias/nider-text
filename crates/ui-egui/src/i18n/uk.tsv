@@ -2332,3 +2332,8 @@
 	Even Page Footer	Нижній колонтитул парної сторінки
 	Odd Page Header	Верхній колонтитул непарної сторінки
 	Odd Page Footer	Нижній колонтитул непарної сторінки
+	Section Break (Next Page)	Розрив розділу (Наступна сторінка)
+	Section Break (Continuous)	Розрив розділу (Безперервний)
+	Section Break (Even Page)	Розрив розділу (Парна сторінка)
+	Section Break (Odd Page)	Розрив розділу (Непарна сторінка)
+	Section Break (Next Column)	Розрив розділу (Стовпець)

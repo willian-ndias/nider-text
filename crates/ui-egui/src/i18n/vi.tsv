@@ -2767,3 +2767,8 @@ template	Letter	Thư
 	Even Page Footer	Chân trang chẵn
 	Odd Page Header	Đầu trang lẻ
 	Odd Page Footer	Chân trang lẻ
+	Section Break (Next Page)	Ngắt phần (Trang tiếp theo)
+	Section Break (Continuous)	Ngắt phần (Liên tục)
+	Section Break (Even Page)	Ngắt phần (Trang chẵn)
+	Section Break (Odd Page)	Ngắt phần (Trang lẻ)
+	Section Break (Next Column)	Ngắt phần (Cột)
