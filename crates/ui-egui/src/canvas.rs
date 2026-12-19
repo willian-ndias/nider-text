@@ -453,8 +453,23 @@ fn columns_for(avail_w: f32, slot_px: f32, pages: usize, min_cols: usize, auto: 
 /// Place pages (sizes in points) in rows of `cols`, left to right then top to bottom, each in a slot
 /// as wide as the widest page plus `markup` and centred in `avail_w`. Returns the screen-space rects
 /// (relative to the content's top-left) and the content size.
+#[cfg(test)]
 fn place_pages(sizes: &[(f32, f32)], markup: f32, scale: f32, cols: usize, avail: egui::Vec2) -> (Vec<Rect>, egui::Vec2) {
+    place_pages_from(sizes, markup, scale, cols, avail, 0)
+}
+
+/// Whether pages side by side show as a book's spreads: mirrored margins or different odd and
+/// even headers make odd pages right-hand pages, so page 1 (the cover) sits alone on the right
+/// and each row is an even page on the left and the odd page after it on the right.
+fn book_spreads(doc: &wordcraft_doc::Document) -> bool {
+    doc.settings.mirror_margins || doc.settings.even_odd_headers
+}
+
+/// [`place_pages`] with `lead` empty slots before the first page on its row (a book's cover on
+/// the right of its spread).
+fn place_pages_from(sizes: &[(f32, f32)], markup: f32, scale: f32, cols: usize, avail: egui::Vec2, lead: usize) -> (Vec<Rect>, egui::Vec2) {
     let cols = cols.max(1);
+    let lead = lead.min(cols - 1);
     let scale = if scale.is_finite() { scale.clamp(0.01, 10.0) } else { PX_PER_PT };
     let markup = if markup.is_finite() { markup.clamp(0.0, 10_000.0) } else { 0.0 };
     let avail = vec2(if avail.x.is_finite() { avail.x.max(0.0) } else { 0.0 }, if avail.y.is_finite() { avail.y.max(0.0) } else { 0.0 });
@@ -464,8 +479,10 @@ fn place_pages(sizes: &[(f32, f32)], markup: f32, scale: f32, cols: usize, avail
     let content_w = (row_w + 2.0 * GAP).max(avail.x);
     let mut rects = Vec::with_capacity(sizes.len());
     let mut y = GAP;
-    for row in sizes.chunks(cols) {
-        let mut x = (content_w - row_w) / 2.0;
+    let first = sizes.len().min(cols - lead);
+    let rows = std::iter::once((lead, sizes.get(..first).unwrap_or(&[]))).chain(sizes.get(first..).unwrap_or(&[]).chunks(cols).map(|r| (0, r)));
+    for (skip, row) in rows.filter(|(_, r)| !r.is_empty()) {
+        let mut x = (content_w - row_w) / 2.0 + skip as f32 * (slot + GAP);
         let mut h = 0.0f32;
         for &(w, ph) in row {
             let (w, ph) = (sane_dim(w, 1e5), sane_dim(ph, 1e6));
@@ -690,7 +707,13 @@ pub fn geometry(app: &WordApp, l: &DocLayout, avail: egui::Vec2) -> Geometry {
     } else {
         (1, true)
     };
-    let cols = columns_for(avail.x, maxw * scale, l.pages.len(), min_cols, auto);
+    let mut cols = columns_for(avail.x, maxw * scale, l.pages.len(), min_cols, auto);
+    // A book shows spreads: pairs of pages, odd pages on the right (page 1 alone on the right).
+    let book = cols >= 2 && book_spreads(&app.session.doc);
+    if book {
+        cols -= cols % 2;
+    }
+    let lead = usize::from(book && l.pages.first().is_some_and(|p| p.number % 2 == 1));
     let sizes: Vec<(f32, f32)> = l.pages.iter().map(|p| (p.w, p.h)).collect();
     if v.mode == wordcraft_layout::ViewMode::Web {
         // The sheet runs from side to side of the work area, no centred page with grey margins.
@@ -706,7 +729,7 @@ pub fn geometry(app: &WordApp, l: &DocLayout, avail: egui::Vec2) -> Geometry {
         let bands = rects.iter().map(|r| (0.0, r.height())).collect();
         return Geometry { rects, size, scale, cols: 1, bands };
     }
-    let (mut rects, mut size) = place_pages(&sizes, markup, scale, cols, avail);
+    let (mut rects, mut size) = place_pages_from(&sizes, markup, scale, cols, avail, lead);
     let mut bands: Vec<(f32, f32)> = rects.iter().map(|r| (0.0, r.height())).collect();
     let editing_part = matches!(app.session.sel.focus.story, StoryRef::Part(_));
     if v.hide_white_space && v.mode == wordcraft_layout::ViewMode::Print && !v.read_mode && cols == 1 && !editing_part && rects.len() > 1 {
@@ -5421,6 +5444,21 @@ mod tests {
         for (i, r) in rects.iter().enumerate() {
             assert_eq!(nearest_page(&rects, r.center()), Some(i));
         }
+        // A book: page 1 alone on the right, then even pages on the left, odd on the right
+        // (pages 2|3, 4|5): page 13 of a book sits right of page 12.
+        let book = [(612.0, 792.0); 5];
+        let (rects, _) = place_pages_from(&book, 0.0, scale, 2, vec2(1000.0, 600.0), 1);
+        let (plain, _) = place_pages(&book, 0.0, scale, 2, vec2(1000.0, 600.0));
+        assert_eq!(rects[0].left(), plain[1].left(), "page 1 in the right-hand slot");
+        assert!(rects[1].top() > rects[0].bottom() && rects[1].top() == rects[2].top(), "pages 2 and 3 share the next row");
+        assert!(rects[1].right() < rects[2].left(), "page 2 left, page 3 right");
+        assert_eq!((rects[3].left(), rects[4].left()), (rects[1].left(), rects[2].left()));
+        for (i, r) in rects.iter().enumerate() {
+            assert_eq!(nearest_page(&rects, r.center()), Some(i));
+        }
+        // A lead never pushes pages off the row, whatever it is.
+        let (r, _) = place_pages_from(&book, 0.0, scale, 1, vec2(1000.0, 600.0), 7);
+        assert_eq!(r.len(), 5);
         // Hostile page sizes and scales stay finite.
         let bad = [(f32::NAN, f32::INFINITY), (-1.0, 0.0), (1e30, 1e30)];
         for scale in [f32::NAN, 0.0, -1.0, 1e9] {

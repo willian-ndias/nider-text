@@ -38,6 +38,26 @@ impl Session {
         }
         false
     }
+    /// Whether the search for leftover copies is over: true at once when there is no recovery
+    /// store (web, tests), so start-up decisions never wait for something that won't come.
+    pub fn recovery_settled(&self) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(r) = &self.recovery {
+            return r.ready;
+        }
+        true
+    }
+    /// A deliberate exit (saved, or Don't Save) leaves no recovery copy behind: the copy is for
+    /// crashes and power cuts, and the next start must not offer it as if the program had died.
+    /// Waits for the worker, so call it only when quitting.
+    pub fn forget_recovery_copy(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(r) = &mut self.recovery
+            && let Err(e) = r.purge()
+        {
+            log::warn!("recovery: cannot remove the copy on exit: {e}");
+        }
+    }
     pub fn recovery_busy(&self) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(r) = &self.recovery {

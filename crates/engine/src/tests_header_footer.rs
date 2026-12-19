@@ -397,3 +397,40 @@ fn undo_leaves_the_caret_in_a_header_only_when_the_header_changed() {
     assert_eq!(s.caret_place(), crate::CaretPlace::Body, "redoing the section change doesn't go into the untouched header");
     assert!(s.doc.settings.even_odd_headers);
 }
+
+/// A book (different odd & even pages): each chapter starts with a first page that shows its own
+/// first-page header (the chapter's drawing) but has no first-page footer of its own, only the
+/// cover's, inherited. The page number goes on its own side anyway: an odd chapter page takes the
+/// odd footer, an even one the even footer, and the drawing stays. A section with a first-page
+/// footer of its own (the cover) keeps it.
+#[test]
+fn chapter_first_pages_number_on_their_own_side_and_keep_the_drawing() {
+    use wordcraft_doc::PartKind;
+    let mut s = three_sections();
+    let part = |s: &mut Session, kind: PartKind, text: &str| s.doc.add_part(kind, wordcraft_doc::Document::from_text(text).body.clone());
+    let cover = part(&mut s, PartKind::Footer, "cover number");
+    let odd = part(&mut s, PartKind::Footer, "odd number");
+    let even = part(&mut s, PartKind::Footer, "even number");
+    let drawing = part(&mut s, PartKind::Header, "drawing");
+    let ends: Vec<usize> = s.doc.sections().iter().map(|(e, _)| *e).collect();
+    s.doc.settings.even_odd_headers = true;
+    for (k, end) in ends.iter().enumerate() {
+        let sect = s.doc.section_mut(*end);
+        sect.title_page = true;
+        match k {
+            0 => sect.footers.first = Some(cover),
+            1 => {
+                sect.footers.default = Some(odd);
+                sect.footers.even = Some(even);
+            }
+            _ => sect.headers.first = Some(drawing),
+        }
+    }
+    s.touch();
+    let pages = s.layout().pages.clone();
+    let text = |s: &Session, id: Option<u32>| header_text(s, id);
+    assert_eq!(text(&s, pages[0].footer_story), "cover number", "the cover keeps its own first-page footer");
+    assert_eq!(text(&s, pages[1].footer_story), "even number", "an even chapter page: the even footer");
+    assert_eq!(text(&s, pages[2].footer_story), "odd number", "an odd chapter page: the odd footer");
+    assert_eq!(text(&s, pages[2].header_story), "drawing", "and its drawing stays");
+}

@@ -793,6 +793,28 @@ mod tests {
     }
 
     #[test]
+    fn closing_on_purpose_leaves_no_copy_but_a_crash_does() {
+        let t = Temp::new();
+        let root = t.0.join("profile");
+        let mut s = session(&root);
+        s.run("text.insert", &json!({"text": "Unsaved work. "})).unwrap();
+        save_now(&mut s);
+        // Don't Save and quit: the copy goes away with the program.
+        s.forget_recovery_copy();
+        drop(s);
+        let s = session(&root);
+        assert!(s.recovery_documents().is_empty(), "a deliberate exit is not a crash");
+        drop(s);
+        // The program dies (drop without the exit hook): the copy stays for the next start.
+        let mut s = session(&root);
+        s.run("text.insert", &json!({"text": "More unsaved work. "})).unwrap();
+        save_now(&mut s);
+        drop(s);
+        let s = session(&root);
+        assert_eq!(s.recovery_documents().len(), 1, "a crash leaves the copy to recover");
+    }
+
+    #[test]
     fn existing_file_is_unchanged_and_successful_save_removes_copy() {
         let t = Temp::new();
         let file = t.0.join("original.docx");

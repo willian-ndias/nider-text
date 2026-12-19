@@ -4485,7 +4485,18 @@ fn headers_footers(ctx: &mut Ctx, pages: &mut [Page], sections: &[(usize, &Secti
             set.default
         };
         let hid = pick(|s| s.headers);
-        let fid = pick(|s| s.footers);
+        // A book (different odd & even pages) whose section starts with a first page but has no
+        // first-page footer of its own, only one inherited from an earlier section (a chapter
+        // inheriting the cover's): that page's number goes on its own side, so it takes the
+        // section's odd or even footer. Its first-page header (a chapter's drawing) still shows.
+        let first_page = sect.title_page && first_of_section.contains(&i);
+        let own_first_footer = sect.footers.first.is_some_and(|id| ctx.doc.parts.contains_key(&id));
+        let fid = if first_page && even_odd && !own_first_footer {
+            let set = linked(sections, page.section, |s| s.footers);
+            if page.number % 2 == 0 { set.even.or(set.default) } else { set.default }
+        } else {
+            pick(|s| s.footers)
+        };
         page.hf_slot = if sect.title_page && first_of_section.contains(&i) {
             HfSlot::First
         } else if even_odd && page.number % 2 == 0 {

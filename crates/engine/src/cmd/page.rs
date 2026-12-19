@@ -733,8 +733,31 @@ fn column_widths(v: &Value, tw: f32) -> Result<Vec<(f32, f32)>, CmdError> {
     Ok(out)
 }
 
+/// Closes the open header or footer and puts the caret at the start of the first main-text
+/// paragraph (outside tables) on the page that was being edited, or the document's start.
+fn leave_header_for_break(s: &mut Session) {
+    let page = s.page_hint;
+    let _ = s.run("insert.closeHeader", &json!({}));
+    let target = s.layout().pages.get(page).and_then(|pg| {
+        pg.items.iter().find_map(|it| match it {
+            wordcraft_layout::Placed::Lines { story, path, para, l0, .. } if *story == StoryRef::Body && path.depth() == 0 => {
+                para.lines.get(*l0).map(|ln| Pos { story: *story, path: path.clone(), off: ln.start })
+            }
+            _ => None,
+        })
+    });
+    s.sel = Selection::caret(target.unwrap_or_else(|| s.doc.start_of(StoryRef::Body)));
+    s.page_hint = page;
+}
+
 fn breaks(s: &mut Session, v: &Value) -> CmdResult {
     let kind = p::str(v, "kind").unwrap_or("page");
+    // A break belongs in the main text. While a header or footer is open (Breaks is always on,
+    // so it can be clicked there), leave it and put the break at the top of the page that was
+    // being edited, instead of breaking up the header (its text and drawings came apart).
+    if s.sel.focus.story != StoryRef::Body {
+        leave_header_for_break(s);
+    }
     let start = match kind {
         "page" => return super::text::specs().iter().find(|c| c.id == "text.pageBreak").map(|c| (c.run)(s, v)).unwrap_or_else(|| sel_result(s)),
         "column" => return super::text::specs().iter().find(|c| c.id == "text.columnBreak").map(|c| (c.run)(s, v)).unwrap_or_else(|| sel_result(s)),
@@ -810,6 +833,28 @@ mod tests {
 
     fn doc() -> Session {
         Session::new(wordcraft_doc::Document::from_text("one\ntwo\nthree"))
+    }
+
+    /// Breaks clicked while a header is open go in the main text, at the top of the page being
+    /// edited, and leave the header as it was (they used to go into the header and break it up).
+    #[test]
+    fn breaks_from_an_open_header_go_in_the_main_text() {
+        for kind in ["page", "nextPage", "continuous"] {
+            let mut s = doc();
+            s.run("insert.header", &json!({"text": "Head line"})).unwrap();
+            let id = s.doc.last_section.headers.default.unwrap();
+            assert_eq!(s.sel.focus.story, StoryRef::Part(id));
+            let header = s.doc.plain_text(StoryRef::Part(id));
+            let sections = s.doc.sections().len();
+            s.run("layout.break", &json!({"kind": kind})).unwrap();
+            assert_eq!(s.doc.plain_text(StoryRef::Part(id)), header, "{kind}: the header is untouched");
+            assert_eq!(s.sel.focus.story, StoryRef::Body, "{kind}: the caret is back in the main text");
+            if kind == "page" {
+                assert!(s.doc.plain_text(StoryRef::Body).contains('\u{000C}'), "page break in the main text");
+            } else {
+                assert_eq!(s.doc.sections().len(), sections + 1, "{kind}: a new section");
+            }
+        }
     }
 
     fn with_section(f: impl Fn(&mut Value)) -> Value {

@@ -626,6 +626,9 @@ pub struct WordApp {
     /// between, such as an Undo, starts a new one).
     pub(crate) info_editing: Option<(&'static str, u64)>,
     recovery_seen: bool,
+    /// Start-up with no file given: once no leftover recovery copy is found, open the last
+    /// saved document instead of staying on the Start screen.
+    pub open_last_on_start: bool,
     /// Started on the Start screen with nothing to open (#1129): the id of the placeholder
     /// blank document the session holds until the user creates or opens one. While it is still
     /// the session's document, no document is open: the window shows no page and only the File
@@ -734,6 +737,7 @@ impl WordApp {
             file_browser: file_browser::State::default(),
             info_editing: None,
             recovery_seen: false,
+            open_last_on_start: false,
             no_document: None,
             comment_drafts: Default::default(),
             splash: None,
@@ -760,6 +764,23 @@ impl WordApp {
             self.no_document = Some(self.session.document_id());
         }
         self.ui.start_screen
+    }
+
+    /// Opens the most recent document that is still on disk (start-up, `open_last_on_start`).
+    /// Leaves the Start screen as it is when none can be opened.
+    pub fn open_last_saved(&mut self) -> bool {
+        let candidates: Vec<String> = self.ui.recent.iter().filter(|p| std::path::Path::new(p).is_file()).take(3).cloned().collect();
+        for path in candidates {
+            let opened = self.execute("file.open", json!({"path": path}));
+            if let Err(e) = &opened {
+                log::warn!("{path}: {e}");
+            }
+            if opened.is_ok() && self.has_document() {
+                self.ui.backstage = false;
+                return true;
+            }
+        }
+        false
     }
 
     /// Whether a document is open: false from a Start screen launch until the user creates or
@@ -2056,11 +2077,15 @@ impl WordApp {
             self.ui.backstage = false;
             self.canvas.want_focus = true;
         }
-        if !self.recovery_seen && self.session.recovery_ready() {
+        if !self.recovery_seen && self.session.recovery_settled() {
             self.recovery_seen = true;
+            let open_last = std::mem::take(&mut self.open_last_on_start);
             if !self.session.recovery_documents().is_empty() && !self.session.dirty {
+                // The program died with unsaved work: offer it first.
                 self.ui.backstage = true;
                 self.ui.backstage_page = "recover".into();
+            } else if open_last && !self.has_document() && !self.session.dirty {
+                self.open_last_saved();
             }
         }
         if let Some(wait) = self.session.recovery_wait() {
@@ -3011,6 +3036,28 @@ mod tests {
     /// off it starts in the editor, and `WordApp::new` alone (tests, ui_shot, windows opened for a
     /// document) never shows it.
     #[test]
+    fn start_reopens_the_last_saved_document_unless_a_crash_left_a_copy() {
+        let dir = scratch("open-last");
+        let file = dir.join("last.docx");
+        wordcraft_engine::io::save_path(&file, &wordcraft_engine::doc::Document::from_text("Last book")).unwrap();
+        let mut a = app();
+        a.ui.recent = vec![dir.join("gone.docx").to_string_lossy().to_string(), file.to_string_lossy().to_string()];
+        a.start_screen();
+        a.open_last_on_start = true;
+        assert!(!a.has_document());
+        let ctx = egui::Context::default();
+        a.logic(&ctx);
+        assert!(a.has_document() && a.session.path.as_deref() == Some(file.as_path()), "the last file that still exists is open");
+        assert!(!a.ui.backstage && !a.session.dirty, "no Start screen, nothing edited");
+        // Nothing to reopen: the Start screen stays.
+        let mut b = app();
+        b.start_screen();
+        b.open_last_on_start = true;
+        b.logic(&ctx);
+        assert!(!b.has_document() && b.ui.backstage);
+    }
+
+    #[test]
     fn start_screen_shows_file_home_and_esc_leaves_no_document() {
         use egui_kittest::kittest::Queryable;
         let mut a = app();
@@ -3061,6 +3108,24 @@ mod tests {
         b.run("ui.startScreen", json!({"value": false})).unwrap();
         assert!(!b.start_screen(), "off: today's behaviour");
         assert!(!b.ui.backstage && b.has_document());
+    }
+
+    /// After File › Close the empty window still answers: the File tab opens the Backstage,
+    /// where the recent file can be opened again (the window used to answer nothing).
+    #[test]
+    fn the_window_answers_after_closing_the_document() {
+        use egui_kittest::kittest::Queryable;
+        let mut a = app();
+        a.run("text.insert", json!({"text": "Hello"})).unwrap();
+        a.run("ui.backstage", json!({"value": true})).unwrap();
+        let _ = a.run("file.close", json!({}));
+        a.run("ui.saveChanges", json!({"answer": "dontSave"})).unwrap();
+        assert!(!a.has_document() && !a.ui.backstage, "Don't Save closed it, as in the Backstage");
+        let mut h = harness(a);
+        h.run_steps(4);
+        h.get_by_label("File").click();
+        h.run_steps(4);
+        assert!(h.state().ui.backstage, "the File tab opens the Backstage after a close");
     }
 
     /// #1908: with no document open the Home ribbon's split buttons grey out like the plain

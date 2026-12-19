@@ -764,6 +764,12 @@ impl Session {
         self.dirty = true;
     }
 
+    /// Redraw what depends on the revision (the open header or footer, highlights) without
+    /// marking the document changed: for commands that only move the caret somewhere else.
+    pub(crate) fn refresh(&mut self) {
+        self.rev = self.rev.wrapping_add(1);
+    }
+
     /// Reading Highlight ranges for the current document (searched again after edits); empty when it's off.
     pub fn find_highlights(&mut self) -> &[(Pos, Pos)] {
         if !self.find.highlight {

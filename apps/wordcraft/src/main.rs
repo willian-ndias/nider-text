@@ -114,6 +114,10 @@ impl eframe::App for App {
     }
     fn on_exit(&mut self) {
         print::finish_pending_jobs();
+        // Closing on purpose (saved, or Don't Save) must not look like a crash next time.
+        if self.word.quit_requested || !self.word.session.dirty {
+            self.word.session.forget_recovery_copy();
+        }
         save_prefs(&self.word);
         if let Some(key_file) = &self.key_file {
             key_file.remove();
@@ -491,6 +495,9 @@ fn main() -> eframe::Result {
             // macOS hands over later open on top of it and close it (`apple_events`).
             if files.is_empty() && other_files.is_empty() && !sample && control_port.is_none() {
                 app.start_screen();
+                // Not a fresh Start screen every time: reopen where the person stopped, unless a
+                // crash left a recovery copy (the app checks that first).
+                app.open_last_on_start = prefs_enabled();
             }
             let deferred_startup = if control_port.is_none() && prefs_enabled() {
                 app.splash = Some(wordcraft_ui_egui::nider_splash::Splash::new());

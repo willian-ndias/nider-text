@@ -675,7 +675,9 @@ fn edit_hf(s: &mut Session, v: &Value, header: bool) -> CmdResult {
     if let Some(page) = page {
         s.page_hint = page;
     }
-    s.touch();
+    // Opening a header that exists changes nothing in the document: it must not show as
+    // edited (it used to turn a saved document into "Edited").
+    s.refresh();
     s.sel = Selection::caret(s.doc.end_of(StoryRef::Part(id)));
     Ok(json!({"story": id}))
 }
@@ -1073,6 +1075,22 @@ mod tests {
         s.sel = Selection::caret(s.doc.start_of(StoryRef::Body));
         let foot = s.run("insert.editFooter", &json!({})).unwrap()["story"].as_u64().unwrap() as u32;
         assert_eq!((s.doc.last_section.footers.first, s.doc.last_section.footers.default), (Some(foot), None));
+    }
+
+    /// Opening a header or footer that is already there leaves a saved document saved.
+    #[test]
+    fn editing_an_existing_header_leaves_the_document_unchanged() {
+        let mut s = two_pages();
+        s.run("insert.header", &json!({"text": "Head"})).unwrap();
+        s.run("insert.footer", &json!({"text": "Foot"})).unwrap();
+        s.run("insert.closeHeader", &json!({})).unwrap();
+        s.dirty = false;
+        for (cmd, page) in [("insert.editHeader", 1), ("insert.editFooter", 0), ("insert.editHeader", 0)] {
+            s.run(cmd, &json!({"page": page})).unwrap();
+            assert!(matches!(s.sel.focus.story, StoryRef::Part(_)), "{cmd} {page}: the caret is in it");
+            assert!(!s.dirty, "{cmd} {page}: the document is still unchanged");
+            s.run("insert.closeHeader", &json!({})).unwrap();
+        }
     }
 
     fn two_pages() -> Session {
