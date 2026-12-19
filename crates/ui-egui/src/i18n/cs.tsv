@@ -2706,5 +2706,16 @@ preview	Title	Ukázka
 	Researcher needs an online service; WordCraft keeps your documents offline.	Výzkumník potřebuje online službu; WordCraft uchovává dokumenty offline.
 	charts and diagrams can't be moved or resized yet	grafy a diagramy zatím nelze přesouvat ani měnit jejich velikost
 	drop caps can't go in a table	iniciála nemůže být v tabulce
-	page and section breaks go in the main text, not in a header or footer	zalomení stránky a oddílu patří do hlavního textu, ne do záhlaví nebo zápatí
-	a section break can't go in a table or text box; put the caret in the text outside it	zalomení oddílu nelze vložit do tabulky ani textového pole; umístěte kurzor do textu mimo ně
+	You're editing the header. Double-click the text or press Esc to go back.	Upravujete záhlaví. Poklikejte na text nebo stiskněte Esc a vraťte se.
+	You're editing the footer. Double-click the text or press Esc to go back.	Upravujete zápatí. Poklikejte na text nebo stiskněte Esc a vraťte se.
+	Double-click to edit the header.	Poklikáním upravíte záhlaví.
+	Double-click to edit the footer.	Poklikáním upravíte zápatí.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	Konec oddílu patří do hlavního textu, mimo tabulky, textová pole, záhlaví a zápatí.
+	Same as Previous	Stejné jako předchozí
+	{label} - Section {n}	{label} - Oddíl {n}
+	First Page Header	Záhlaví první stránky
+	First Page Footer	Zápatí první stránky
+	Even Page Header	Záhlaví sudé stránky
+	Even Page Footer	Zápatí sudé stránky
+	Odd Page Header	Záhlaví liché stránky
+	Odd Page Footer	Zápatí liché stránky

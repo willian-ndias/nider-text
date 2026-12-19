@@ -2306,5 +2306,16 @@
 	Researcher needs an online service; WordCraft keeps your documents offline.	Der Rechercheassistent braucht einen Onlinedienst; WordCraft hält Ihre Dokumente offline.
 	charts and diagrams can't be moved or resized yet	Diagramme und Grafiken lassen sich noch nicht verschieben oder in der Größe ändern
 	drop caps can't go in a table	ein Initial kann nicht in einer Tabelle stehen
-	page and section breaks go in the main text, not in a header or footer	Seiten- und Abschnittswechsel gehören in den Haupttext, nicht in die Kopf- oder Fußzeile
-	a section break can't go in a table or text box; put the caret in the text outside it	ein Abschnittswechsel kann nicht in einer Tabelle oder einem Textfeld stehen; setzen Sie den Cursor in den Text außerhalb
+	You're editing the header. Double-click the text or press Esc to go back.	Sie bearbeiten die Kopfzeile. Doppelklicken Sie auf den Text oder drücken Sie Esc, um zurückzukehren.
+	You're editing the footer. Double-click the text or press Esc to go back.	Sie bearbeiten die Fußzeile. Doppelklicken Sie auf den Text oder drücken Sie Esc, um zurückzukehren.
+	Double-click to edit the header.	Doppelklicken, um die Kopfzeile zu bearbeiten.
+	Double-click to edit the footer.	Doppelklicken, um die Fußzeile zu bearbeiten.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	Ein Abschnittsumbruch gehört in den Haupttext, außerhalb von Tabellen, Textfeldern, Kopf- und Fußzeilen.
+	Same as Previous	Wie vorherige
+	{label} - Section {n}	{label} - Abschnitt {n}
+	First Page Header	Erste Kopfzeile
+	First Page Footer	Erste Fußzeile
+	Even Page Header	Gerade Kopfzeile
+	Even Page Footer	Gerade Fußzeile
+	Odd Page Header	Ungerade Kopfzeile
+	Odd Page Footer	Ungerade Fußzeile

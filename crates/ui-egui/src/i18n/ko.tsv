@@ -2558,5 +2558,16 @@ preview	Title	제목
 	Researcher needs an online service; WordCraft keeps your documents offline.	리서처는 온라인 서비스가 필요합니다. WordCraft는 문서를 오프라인으로 보관합니다.
 	charts and diagrams can't be moved or resized yet	차트와 다이어그램은 아직 이동하거나 크기를 바꿀 수 없습니다
 	drop caps can't go in a table	첫 글자 장식은 표 안에 넣을 수 없습니다
-	page and section breaks go in the main text, not in a header or footer	쪽 나누기와 구역 나누기는 머리글이나 바닥글이 아니라 본문에 넣습니다
-	a section break can't go in a table or text box; put the caret in the text outside it	구역 나누기는 표나 텍스트 상자 안에 넣을 수 없습니다. 그 밖의 본문에 커서를 두세요
+	You're editing the header. Double-click the text or press Esc to go back.	머리글을 편집하고 있습니다. 본문을 두 번 클릭하거나 Esc 키를 누르면 돌아갑니다.
+	You're editing the footer. Double-click the text or press Esc to go back.	바닥글을 편집하고 있습니다. 본문을 두 번 클릭하거나 Esc 키를 누르면 돌아갑니다.
+	Double-click to edit the header.	두 번 클릭하여 머리글을 편집합니다.
+	Double-click to edit the footer.	두 번 클릭하여 바닥글을 편집합니다.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	구역 나누기는 본문에 넣습니다. 표, 텍스트 상자, 머리글, 바닥글에는 넣을 수 없습니다.
+	Same as Previous	이전과 동일
+	{label} - Section {n}	{label} - 구역 {n}
+	First Page Header	첫 페이지 머리글
+	First Page Footer	첫 페이지 바닥글
+	Even Page Header	짝수 페이지 머리글
+	Even Page Footer	짝수 페이지 바닥글
+	Odd Page Header	홀수 페이지 머리글
+	Odd Page Footer	홀수 페이지 바닥글

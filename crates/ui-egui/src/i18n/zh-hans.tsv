@@ -2319,5 +2319,16 @@
 	Researcher needs an online service; WordCraft keeps your documents offline.	“研究助手”需要在线服务；WordCraft 让您的文档保持离线。
 	charts and diagrams can't be moved or resized yet	图表和示意图暂时无法移动或调整大小
 	drop caps can't go in a table	首字下沉不能放在表格中
-	page and section breaks go in the main text, not in a header or footer	分页符和分节符应放在正文中，而不是页眉或页脚
-	a section break can't go in a table or text box; put the caret in the text outside it	分节符不能放在表格或文本框中；请把光标放在其外的正文里
+	You're editing the header. Double-click the text or press Esc to go back.	正在编辑页眉。双击正文或按 Esc 返回。
+	You're editing the footer. Double-click the text or press Esc to go back.	正在编辑页脚。双击正文或按 Esc 返回。
+	Double-click to edit the header.	双击以编辑页眉。
+	Double-click to edit the footer.	双击以编辑页脚。
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	分节符应放在正文中，不能放在表格、文本框、页眉或页脚中。
+	Same as Previous	与上一节相同
+	{label} - Section {n}	{label} - 第 {n} 节
+	First Page Header	首页页眉
+	First Page Footer	首页页脚
+	Even Page Header	偶数页页眉
+	Even Page Footer	偶数页页脚
+	Odd Page Header	奇数页页眉
+	Odd Page Footer	奇数页页脚

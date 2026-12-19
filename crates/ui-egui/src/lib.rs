@@ -2243,7 +2243,9 @@ impl WordApp {
             .corner_radius(egui::CornerRadius::same(18))
             .inner_margin(4)
             .outer_margin(egui::Margin { left: 16, right: 16, top: 0, bottom: 4 });
-        self.escape_free = self.dialog.is_none() && !self.ui.backstage && self.ui.keytips == keytips::Phase::Off && !egui::Popup::is_any_open(&ctx);
+        let popup_open = egui::Popup::is_any_open(&ctx);
+        self.canvas.popup_open_at_start = popup_open;
+        self.escape_free = self.dialog.is_none() && !self.ui.backstage && self.ui.keytips == keytips::Phase::Off && !popup_open;
         // Keytips are read before layout so the frame paints the new state; badges paint after
         // the ribbon so they sit on top of it.
         crate::keytips::logic(self, &ctx);
@@ -2744,6 +2746,8 @@ fn control_click_as_secondary(events: &mut [egui::Event], held: &mut bool) {
     }
 }
 
+#[cfg(test)]
+mod tests_hf_clicks;
 #[cfg(test)]
 mod tests_perf;
 

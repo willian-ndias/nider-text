@@ -2319,5 +2319,16 @@
 	Researcher needs an online service; WordCraft keeps your documents offline.	«Дослідник» потребує онлайн-служби; WordCraft зберігає ваші документи офлайн.
 	charts and diagrams can't be moved or resized yet	діаграми та схеми поки що не можна переміщувати чи змінювати за розміром
 	drop caps can't go in a table	буквицю не можна розмістити в таблиці
-	page and section breaks go in the main text, not in a header or footer	розриви сторінок і розділів ставлять в основному тексті, а не в колонтитулі
-	a section break can't go in a table or text box; put the caret in the text outside it	розрив розділу не можна вставити в таблицю чи текстове поле; поставте курсор у текст поза ним
+	You're editing the header. Double-click the text or press Esc to go back.	Ви редагуєте верхній колонтитул. Двічі клацніть текст або натисніть Esc, щоб повернутися.
+	You're editing the footer. Double-click the text or press Esc to go back.	Ви редагуєте нижній колонтитул. Двічі клацніть текст або натисніть Esc, щоб повернутися.
+	Double-click to edit the header.	Двічі клацніть, щоб змінити верхній колонтитул.
+	Double-click to edit the footer.	Двічі клацніть, щоб змінити нижній колонтитул.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	Розрив розділу вставляється в основний текст, поза таблицями, текстовими полями та колонтитулами.
+	Same as Previous	Як у попередньому
+	{label} - Section {n}	{label} - Розділ {n}
+	First Page Header	Верхній колонтитул першої сторінки
+	First Page Footer	Нижній колонтитул першої сторінки
+	Even Page Header	Верхній колонтитул парної сторінки
+	Even Page Footer	Нижній колонтитул парної сторінки
+	Odd Page Header	Верхній колонтитул непарної сторінки
+	Odd Page Footer	Нижній колонтитул непарної сторінки

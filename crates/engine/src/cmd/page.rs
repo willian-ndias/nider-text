@@ -729,21 +729,6 @@ fn column_widths(v: &Value, tw: f32) -> Result<Vec<(f32, f32)>, CmdError> {
     Ok(out)
 }
 
-/// Why a page break or section break can't go at the caret, or `None` when it can: a header or
-/// footer holds neither (Word greys them out there too), and a section break can't go in a table.
-pub fn not_in_header_footer(s: &Session) -> Option<&'static str> {
-    matches!(s.sel.focus.story, wordcraft_doc::StoryRef::Part(_)).then_some("page and section breaks go in the main text, not in a header or footer")
-}
-
-/// Why a section break can't go at the caret (`None` = it can).
-pub fn section_break_blocked(s: &Session) -> Option<&'static str> {
-    if let Some(why) = not_in_header_footer(s) {
-        return Some(why);
-    }
-    (s.sel.focus.story != wordcraft_doc::StoryRef::Body || s.sel.focus.path.depth() > 0)
-        .then_some("a section break can't go in a table or text box; put the caret in the text outside it")
-}
-
 fn breaks(s: &mut Session, v: &Value) -> CmdResult {
     let kind = p::str(v, "kind").unwrap_or("page");
     let start = match kind {

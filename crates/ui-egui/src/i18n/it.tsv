@@ -2723,5 +2723,16 @@ preview	Title	Esempio
 	Researcher needs an online service; WordCraft keeps your documents offline.	Il ricercatore richiede un servizio online; WordCraft tiene i documenti offline.
 	charts and diagrams can't be moved or resized yet	grafici e diagrammi non possono ancora essere spostati o ridimensionati
 	drop caps can't go in a table	un capolettera non può stare in una tabella
-	page and section breaks go in the main text, not in a header or footer	le interruzioni di pagina e di sezione vanno nel testo principale, non in un’intestazione o piè di pagina
-	a section break can't go in a table or text box; put the caret in the text outside it	un’interruzione di sezione non può stare in una tabella o casella di testo; metti il cursore nel testo esterno
+	You're editing the header. Double-click the text or press Esc to go back.	Stai modificando l'intestazione. Fai doppio clic sul testo o premi Esc per tornare.
+	You're editing the footer. Double-click the text or press Esc to go back.	Stai modificando il piè di pagina. Fai doppio clic sul testo o premi Esc per tornare.
+	Double-click to edit the header.	Fai doppio clic per modificare l'intestazione.
+	Double-click to edit the footer.	Fai doppio clic per modificare il piè di pagina.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	Un'interruzione di sezione va nel testo principale, fuori da tabelle, caselle di testo, intestazioni e piè di pagina.
+	Same as Previous	Come precedente
+	{label} - Section {n}	{label} - Sezione {n}
+	First Page Header	Intestazione prima pagina
+	First Page Footer	Piè di pagina prima pagina
+	Even Page Header	Intestazione pagina pari
+	Even Page Footer	Piè di pagina pagina pari
+	Odd Page Header	Intestazione pagina dispari
+	Odd Page Footer	Piè di pagina pagina dispari

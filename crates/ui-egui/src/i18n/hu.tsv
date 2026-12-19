@@ -2710,5 +2710,16 @@
 	Researcher needs an online service; WordCraft keeps your documents offline.	A Kutató online szolgáltatást igényel; a WordCraft offline tartja a dokumentumokat.
 	charts and diagrams can't be moved or resized yet	a diagramok és ábrák még nem mozgathatók és nem méretezhetők át
 	drop caps can't go in a table	iniciálé nem kerülhet táblázatba
-	page and section breaks go in the main text, not in a header or footer	az oldal- és szakasztörések a fő szövegbe kerülnek, nem a fejlécbe vagy láblécbe
-	a section break can't go in a table or text box; put the caret in the text outside it	szakasztörés nem kerülhet táblázatba vagy szövegmezőbe; tegye a kurzort a rajta kívüli szövegbe
+	You're editing the header. Double-click the text or press Esc to go back.	Az élőfejet szerkeszti. Kattintson duplán a szövegre, vagy nyomja meg az Esc billentyűt a visszatéréshez.
+	You're editing the footer. Double-click the text or press Esc to go back.	Az élőlábat szerkeszti. Kattintson duplán a szövegre, vagy nyomja meg az Esc billentyűt a visszatéréshez.
+	Double-click to edit the header.	Kattintson duplán az élőfej szerkesztéséhez.
+	Double-click to edit the footer.	Kattintson duplán az élőláb szerkesztéséhez.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	A szakasztörés a fő szövegbe kerül, táblázatokon, szövegdobozokon, élőfejeken és élőlábakon kívül.
+	Same as Previous	Ugyanaz, mint az előző
+	{label} - Section {n}	{label} - {n}. szakasz
+	First Page Header	Első oldal élőfeje
+	First Page Footer	Első oldal élőlába
+	Even Page Header	Páros oldal élőfeje
+	Even Page Footer	Páros oldal élőlába
+	Odd Page Header	Páratlan oldal élőfeje
+	Odd Page Footer	Páratlan oldal élőlába

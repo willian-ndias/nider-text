@@ -72,6 +72,15 @@ pub struct CanvasState {
     /// The last primary press on the page (time, screen point, clicks in a row), to count
     /// double- and triple-presses as they go down (egui reports them on release).
     last_press: Option<(f64, Pos2, u8)>,
+    /// A menu or other pop-up was open when this frame began: a press on the page then only
+    /// closes it and never reaches the text (it could add up to a double-click that enters a
+    /// header or footer by accident).
+    pub(crate) popup_open_at_start: bool,
+    /// When such a press was swallowed: the clicks right after it start a new count.
+    swallowed_press: Option<f64>,
+    /// A short note shown near the pointer (text, screen point, when it appeared): why a click
+    /// didn't move between the body and a header or footer. It fades by itself.
+    pub(crate) hf_hint: Option<(String, Pos2, f64)>,
     /// A drag after a double-click, triple-click or Ctrl/⌘+click: the unit it extends by, the
     /// unit first selected, and the last position the pointer hit.
     unit_drag: Option<UnitDrag>,
@@ -229,6 +238,9 @@ impl Default for CanvasState {
             dragging: false,
             column_drag: None,
             last_press: None,
+            popup_open_at_start: false,
+            swallowed_press: None,
+            hf_hint: None,
             unit_drag: None,
             last_highlight: "yellow".into(),
             last_font_color: "C00000".into(),
@@ -1323,11 +1335,25 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                 if page.header_story == Some(id) || page.footer_story == Some(id) {
                     let hy = visual_sr.min.y + sect_body.y * page_scale - 4.0;
                     let fy = visual_sr.min.y + sect_body.bottom() * page_scale + 4.0;
-                    for (y, label) in [(hy, "Header"), (fy, "Footer")] {
+                    // The body under a veil, so it's plain that the text isn't what's being edited.
+                    let veil = Rect::from_min_max(pos2(visual_sr.min.x, hy + 4.0), pos2(visual_sr.max.x, fy - 4.0));
+                    if veil.height() > 0.0 {
+                        painter.rect_filled(veil, 0.0, t.canvas.gamma_multiply(0.35));
+                    }
+                    for (y, header) in [(hy, true), (fy, false)] {
                         dashed(&painter, pos2(visual_sr.min.x, y), pos2(visual_sr.max.x, y), Stroke::new(1.0, t.accent));
-                        let tr = Rect::from_min_size(pos2(visual_sr.min.x + 2.0, if label == "Header" { y } else { y - 18.0 }), vec2(52.0, 18.0));
+                        let (label, linked) = hf_tag(app, page, header);
+                        let top = if header { y } else { y - 18.0 };
+                        let galley = painter.layout_no_wrap(label, regular(11.0), t.accent_text);
+                        let tr = Rect::from_min_size(pos2(visual_sr.min.x + 2.0, top), vec2(galley.size().x + 12.0, 18.0));
                         painter.rect_filled(tr, 2.0, t.checked);
-                        painter.text(tr.center(), egui::Align2::CENTER_CENTER, tl!(label), regular(11.0), t.accent_text);
+                        painter.galley(pos2(tr.min.x + 6.0, tr.center().y - galley.size().y / 2.0), galley, t.accent_text);
+                        if linked {
+                            let galley = painter.layout_no_wrap(tl!("Same as Previous").to_string(), regular(11.0), t.accent_text);
+                            let lr = Rect::from_min_size(pos2(visual_sr.max.x - galley.size().x - 14.0, top), vec2(galley.size().x + 12.0, 18.0));
+                            painter.rect_filled(lr, 2.0, t.checked);
+                            painter.galley(pos2(lr.min.x + 6.0, lr.center().y - galley.size().y / 2.0), galley, t.accent_text);
+                        }
                     }
                 }
             }
@@ -1639,6 +1665,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
     // Draw Table / Eraser own the mouse while on (no caret moves); else the usual editing.
     if !middle_gesture && !crate::table_pen::pointer(app, ui, &resp, &rects, &layout, geo.scale) {
         mouse(app, ui, &resp, &rects, &layout, geo.scale);
+        paint_hf_hint(app, ui);
     }
     // A click on a check box ticks it; on a list's button opens the list.
     if !middle_gesture {
@@ -2293,7 +2320,104 @@ fn clamped_scroll(before: egui::Vec2, delta: egui::Vec2, max: egui::Vec2) -> egu
     (before - delta).clamp(egui::Vec2::ZERO, max)
 }
 
+/// The note a single click gets when it lands on the other side of the header/footer line:
+/// in the body while a header or footer is being edited, or in the header (footer) area while
+/// the body is. `zone` is the header/footer area clicked (`Some(true)` the header), if any.
+fn hf_click_hint(app: &mut WordApp, place: wordcraft_engine::CaretPlace, zone: Option<bool>, at: Pos2, now: f64) {
+    use wordcraft_engine::CaretPlace;
+    let text = match (place, zone) {
+        (CaretPlace::Header, None) => tl!("You're editing the header. Double-click the text or press Esc to go back."),
+        (CaretPlace::Footer, None) => tl!("You're editing the footer. Double-click the text or press Esc to go back."),
+        (CaretPlace::Body, Some(true)) => tl!("Double-click to edit the header."),
+        (CaretPlace::Body, Some(false)) => tl!("Double-click to edit the footer."),
+        _ => {
+            app.canvas.hf_hint = None;
+            return;
+        }
+    };
+    app.canvas.hf_hint = Some((text.to_string(), at, now));
+}
+
+/// The tag on the header (or footer) line of `page` while it's being edited: which one it is
+/// (first page, even, odd or plain), the section when there are several, and whether it is the
+/// previous section's ("Same as Previous", Word's Link to Previous).
+fn hf_tag(app: &WordApp, page: &Page, header: bool) -> (String, bool) {
+    use wordcraft_layout::HfSlot;
+    let even_odd = app.session.doc.settings.even_odd_headers;
+    let base = match (page.hf_slot, header) {
+        (HfSlot::First, true) => "First Page Header",
+        (HfSlot::First, false) => "First Page Footer",
+        (HfSlot::Even, true) => "Even Page Header",
+        (HfSlot::Even, false) => "Even Page Footer",
+        (HfSlot::Default, true) if even_odd => "Odd Page Header",
+        (HfSlot::Default, false) if even_odd => "Odd Page Footer",
+        (HfSlot::Default, true) => "Header",
+        (HfSlot::Default, false) => "Footer",
+    };
+    let sections = app.session.doc.sections();
+    let label = if sections.len() > 1 {
+        let n = page.section.saturating_add(1).to_string();
+        crate::i18n::fmt(tl!("{label} - Section {n}"), &[("label", tl!(base)), ("n", &n)])
+    } else {
+        tl!(base).to_string()
+    };
+    let own = sections.get(page.section).map(|(_, sp)| {
+        let set = if header { &sp.headers } else { &sp.footers };
+        match page.hf_slot {
+            HfSlot::First => set.first,
+            HfSlot::Even => set.even,
+            HfSlot::Default => set.default,
+        }
+    });
+    let linked = page.section > 0 && own.is_some_and(|id| id.is_none_or(|id| !app.session.doc.parts.contains_key(&id)));
+    (label, linked)
+}
+
+/// How long the click note stays, in seconds; it fades out over the last half second.
+const HF_HINT_SECS: f64 = 3.0;
+
+/// Paint the click note near where the click was, over everything, fading out by itself.
+fn paint_hf_hint(app: &mut WordApp, ui: &Ui) {
+    let Some((text, at, since)) = app.canvas.hf_hint.clone() else { return };
+    let age = ui.input(|i| i.time) - since;
+    if !(0.0..HF_HINT_SECS).contains(&age) {
+        app.canvas.hf_hint = None;
+        return;
+    }
+    let fade = ((HF_HINT_SECS - age) / 0.5).clamp(0.0, 1.0) as f32;
+    let t = Tokens::get(ui.ctx());
+    let painter = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("hf_click_hint")));
+    let galley = painter.layout(text, regular(12.0), t.text.gamma_multiply(fade), 320.0);
+    let pad = vec2(10.0, 7.0);
+    let mut r = Rect::from_min_size(at + vec2(14.0, 18.0), galley.size() + pad * 2.0);
+    // Keep it on screen: beside the pointer, never off the window's edge.
+    let screen = ui.ctx().content_rect();
+    if r.right() > screen.right() - 4.0 {
+        r = r.translate(vec2(screen.right() - 4.0 - r.right(), 0.0));
+    }
+    if r.bottom() > screen.bottom() - 4.0 {
+        r = r.translate(vec2(0.0, -(r.height() + 28.0)));
+    }
+    painter.rect(r, 8.0, t.menu.gamma_multiply(fade), Stroke::new(1.0, t.border_strong.gamma_multiply(fade)), egui::StrokeKind::Inside);
+    painter.galley(r.min + pad, galley, t.text);
+    ui.ctx().request_repaint();
+}
+
 fn mouse(app: &mut WordApp, ui: &Ui, resp: &egui::Response, rects: &[Rect], layout: &DocLayout, scale: f32) {
+    // A press that closes an open menu (or any pop-up) stops there, as a click outside a menu
+    // does in Word: it never moves the caret, and it doesn't count toward a double-click, which
+    // could otherwise enter a header or footer by accident.
+    let now = ui.input(|i| i.time);
+    if ui.input(|i| i.pointer.any_pressed()) && resp.contains_pointer() && (app.canvas.popup_open_at_start || egui::Popup::is_any_open(ui.ctx())) {
+        app.canvas.swallowed_press = Some(now);
+        app.canvas.last_press = None;
+        app.canvas.unit_drag = None;
+        return;
+    }
+    let delay = ui.ctx().options(|o| o.input_options.max_double_click_delay);
+    let after_swallow = app.canvas.swallowed_press.is_some_and(|t| now - t <= delay * 3.0);
+    let double = resp.double_clicked() && !after_swallow;
+    let triple = resp.triple_clicked() && !after_swallow;
     // A pen or the eraser (Draw tab) owns the pointer.
     if crate::ink::pointer(app, ui, resp, rects, layout, scale) {
         return;
@@ -2331,7 +2455,7 @@ fn mouse(app: &mut WordApp, ui: &Ui, resp: &egui::Response, rects: &[Rect], layo
     let mods = ui.input(|i| i.modifiers);
     let story = app.session.sel.focus.story;
     // Inside an equation, clicks place the caret in it (and double-clicks don't select words).
-    if (resp.double_clicked() || resp.triple_clicked()) && layout.equation_hit(page, x, y, story).is_some() {
+    if (double || triple) && layout.equation_hit(page, x, y, story).is_some() {
         return;
     }
     // Outline view: a paragraph's symbol selects it with what is under it; a double-click
@@ -2339,7 +2463,7 @@ fn mouse(app: &mut WordApp, ui: &Ui, resp: &egui::Response, rects: &[Rect], layo
     if app.session.view.mode == wordcraft_layout::ViewMode::Outline
         && let Some(block) = layout.outline_symbol_at(page, x, y)
     {
-        if resp.double_clicked() {
+        if double {
             let _ = app.run("outline.toggle", json!({ "block": block }));
         } else if ui.input(|i| i.pointer.primary_pressed()) && resp.contains_pointer() {
             let _ = app.run("outline.selectSubtree", json!({ "block": block }));
@@ -2348,9 +2472,9 @@ fn mouse(app: &mut WordApp, ui: &Ui, resp: &egui::Response, rects: &[Rect], layo
         return;
     }
     // The press already selected the word or paragraph (and a drag may have grown it).
-    let released_clicks = if resp.triple_clicked() {
+    let released_clicks = if triple {
         3
-    } else if resp.double_clicked() {
+    } else if double {
         2
     } else {
         0
@@ -2367,13 +2491,14 @@ fn mouse(app: &mut WordApp, ui: &Ui, resp: &egui::Response, rects: &[Rect], layo
     } else {
         None
     };
-    if resp.double_clicked() {
+    if double {
         // Also from another header/footer: with Different First Page on, page 1's header is not
         // the one being edited on page 2 (#2826).
         if let Some((shown, header)) = hf_zone
             && (story == StoryRef::Body || (shown != Some(story) && matches!(part_kind(app, story), Some(PartKind::Header | PartKind::Footer))))
         {
             let id = if header { "insert.editHeader" } else { "insert.editFooter" };
+            app.canvas.hf_hint = None;
             if app.run(id, json!({ "page": page })).is_ok()
                 && let Some(pos) = app.session.layout().hit(page, x, y, app.session.sel.focus.story)
             {
@@ -2381,7 +2506,9 @@ fn mouse(app: &mut WordApp, ui: &Ui, resp: &egui::Response, rects: &[Rect], layo
             }
             return;
         }
-        if matches!(story, StoryRef::Part(_)) && !in_text_box(app) && hf_zone.is_none() {
+        // Only a header or footer is left this way: a double-click in a note selects a word.
+        if app.session.caret_place().is_header_footer() && !in_text_box(app) && hf_zone.is_none() {
+            app.canvas.hf_hint = None;
             let _ = app.run("insert.closeHeader", json!({}));
             if let Some(pos) = layout.hit(page, x, y, StoryRef::Body) {
                 app.session.sel = wordcraft_engine::Selection::caret(pos);
@@ -2399,7 +2526,7 @@ fn mouse(app: &mut WordApp, ui: &Ui, resp: &egui::Response, rects: &[Rect], layo
         let _ = app.run("select.word", json!({}));
         return;
     }
-    if resp.triple_clicked() {
+    if triple {
         let _ = app.run("select.paragraph", json!({}));
         return;
     }
@@ -2410,9 +2537,13 @@ fn mouse(app: &mut WordApp, ui: &Ui, resp: &egui::Response, rects: &[Rect], layo
         let clicks = press_count(app.canvas.last_press, now, p, delay, dist);
         app.canvas.last_press = Some((now, p, clicks));
         app.canvas.unit_drag = None;
+        let place = app.session.caret_place();
         // A double-click that enters or leaves a header/footer is handled on release.
-        let hf_switch =
-            (hf_zone.is_some() && story == StoryRef::Body) || (matches!(story, StoryRef::Part(_)) && !in_text_box(app) && hf_zone.is_none());
+        let hf_switch = (hf_zone.is_some() && place.is_body()) || (place.is_header_footer() && !in_text_box(app) && hf_zone.is_none());
+        // A single click never moves between the body and a header or footer: it says how to.
+        if clicks == 1 && !mods.shift {
+            hf_click_hint(app, place, hf_zone.map(|(_, header)| header), p, now);
+        }
         // Clicking into a footnote/endnote or a text box edits it; clicking outside a text box goes
         // back to where it is. While editing a header/footer, only its own text boxes are in reach.
         let story = {
@@ -3010,12 +3141,17 @@ pub fn editing_header_footer(app: &WordApp, layout: &DocLayout) -> bool {
     matches!(part_kind(app, story), Some(PartKind::Header | PartKind::Footer))
 }
 
-/// Notes share the body editing context; other non-body stories dim the body.
+/// Notes and text boxes in the body share the body editing context; a header or footer (or a
+/// text box in one) and a comment dim the body.
 fn dims_body(app: &WordApp, layout: &DocLayout) -> bool {
-    match app.session.sel.focus.story {
-        StoryRef::Body => false,
-        StoryRef::Part(_) if in_text_box(app) => editing_header_footer(app, layout),
-        StoryRef::Part(_) => !matches!(part_kind(app, app.session.sel.focus.story), Some(PartKind::Footnote | PartKind::Endnote)),
+    use wordcraft_engine::CaretPlace;
+    // A text box asks the layout where it sits (cheaper than searching the document for it).
+    if in_text_box(app) {
+        return editing_header_footer(app, layout);
+    }
+    match app.session.caret_place() {
+        CaretPlace::Body | CaretPlace::Footnote | CaretPlace::Endnote | CaretPlace::TextBox { .. } => false,
+        CaretPlace::Header | CaretPlace::Footer | CaretPlace::Comment => true,
     }
 }
 

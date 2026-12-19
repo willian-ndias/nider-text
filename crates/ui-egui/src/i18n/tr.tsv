@@ -2711,5 +2711,16 @@ preview	Title	Örnek
 	Researcher needs an online service; WordCraft keeps your documents offline.	Araştırmacı çevrimiçi bir hizmet gerektirir; WordCraft belgelerinizi çevrimdışı tutar.
 	charts and diagrams can't be moved or resized yet	grafikler ve diyagramlar henüz taşınamaz veya yeniden boyutlandırılamaz
 	drop caps can't go in a table	büyük baş harf tabloya konamaz
-	page and section breaks go in the main text, not in a header or footer	sayfa ve bölüm sonları ana metne konur, üst veya alt bilgiye değil
-	a section break can't go in a table or text box; put the caret in the text outside it	bölüm sonu tabloya veya metin kutusuna konamaz; imleci dışındaki metne getirin
+	You're editing the header. Double-click the text or press Esc to go back.	Üst bilgiyi düzenliyorsunuz. Geri dönmek için metne çift tıklayın veya Esc tuşuna basın.
+	You're editing the footer. Double-click the text or press Esc to go back.	Alt bilgiyi düzenliyorsunuz. Geri dönmek için metne çift tıklayın veya Esc tuşuna basın.
+	Double-click to edit the header.	Üst bilgiyi düzenlemek için çift tıklayın.
+	Double-click to edit the footer.	Alt bilgiyi düzenlemek için çift tıklayın.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	Bölüm sonu ana metne girer; tablolara, metin kutularına, üst ve alt bilgilere girmez.
+	Same as Previous	Öncekiyle Aynı
+	{label} - Section {n}	{label} - Bölüm {n}
+	First Page Header	İlk Sayfa Üst Bilgisi
+	First Page Footer	İlk Sayfa Alt Bilgisi
+	Even Page Header	Çift Sayfa Üst Bilgisi
+	Even Page Footer	Çift Sayfa Alt Bilgisi
+	Odd Page Header	Tek Sayfa Üst Bilgisi
+	Odd Page Footer	Tek Sayfa Alt Bilgisi

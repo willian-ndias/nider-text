@@ -13,8 +13,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("insert.pageBreak", "Page Break", "Insert › Pages", |s, _| {
             type_text(s, "\u{000C}")?;
             sel_result(s)
-        })
-        .when(super::page::not_in_header_footer),
+        }),
         CommandSpec::new("insert.blankPage", "Blank Page", "Insert › Pages", |s, _| {
             type_text(s, "\u{000C}")?;
             let at = s.sel.focus.clone();

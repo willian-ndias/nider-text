@@ -2341,5 +2341,16 @@
 	Researcher needs an online service; WordCraft keeps your documents offline.	Uurija vajab veebiteenust; WordCraft hoiab teie dokumendid võrguühenduseta.
 	charts and diagrams can't be moved or resized yet	diagramme ja jooniseid ei saa veel liigutada ega suurust muuta
 	drop caps can't go in a table	pealetäht ei saa olla tabelis
-	page and section breaks go in the main text, not in a header or footer	lehe- ja jaotusepiirid lähevad põhitekstis, mitte päisesse ega jalusesse
-	a section break can't go in a table or text box; put the caret in the text outside it	jaotusepiiri ei saa panna tabelisse ega tekstikasti; pange kursor sellest väljaspool olevasse teksti
+	You're editing the header. Double-click the text or press Esc to go back.	Redigeerite päist. Tagasi minemiseks topeltklõpsake teksti või vajutage Esc.
+	You're editing the footer. Double-click the text or press Esc to go back.	Redigeerite jalust. Tagasi minemiseks topeltklõpsake teksti või vajutage Esc.
+	Double-click to edit the header.	Päise redigeerimiseks topeltklõpsake.
+	Double-click to edit the footer.	Jaluse redigeerimiseks topeltklõpsake.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	Jaotisepiir käib põhiteksti, mitte tabelitesse, tekstiväljadele, päistesse ega jalustesse.
+	Same as Previous	Sama mis eelmine
+	{label} - Section {n}	{label} - Jaotis {n}
+	First Page Header	Esimese lehe päis
+	First Page Footer	Esimese lehe jalus
+	Even Page Header	Paarislehe päis
+	Even Page Footer	Paarislehe jalus
+	Odd Page Header	Paaritu lehe päis
+	Odd Page Footer	Paaritu lehe jalus

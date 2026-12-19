@@ -2729,5 +2729,16 @@ preview	Title	Titel
 	Researcher needs an online service; WordCraft keeps your documents offline.	Forskaren kräver en onlinetjänst; WordCraft håller dina dokument offline.
 	charts and diagrams can't be moved or resized yet	diagram och figurer kan ännu inte flyttas eller ändras i storlek
 	drop caps can't go in a table	en anfang kan inte placeras i en tabell
-	page and section breaks go in the main text, not in a header or footer	sid- och avsnittsbrytningar hör till huvudtexten, inte till sidhuvud eller sidfot
-	a section break can't go in a table or text box; put the caret in the text outside it	en avsnittsbrytning kan inte placeras i en tabell eller textruta; placera markören i texten utanför
+	You're editing the header. Double-click the text or press Esc to go back.	Du redigerar sidhuvudet. Dubbelklicka på texten eller tryck på Esc för att gå tillbaka.
+	You're editing the footer. Double-click the text or press Esc to go back.	Du redigerar sidfoten. Dubbelklicka på texten eller tryck på Esc för att gå tillbaka.
+	Double-click to edit the header.	Dubbelklicka för att redigera sidhuvudet.
+	Double-click to edit the footer.	Dubbelklicka för att redigera sidfoten.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	En avsnittsbrytning hör hemma i brödtexten, utanför tabeller, textrutor, sidhuvuden och sidfötter.
+	Same as Previous	Samma som föregående
+	{label} - Section {n}	{label} - Avsnitt {n}
+	First Page Header	Sidhuvud för första sidan
+	First Page Footer	Sidfot för första sidan
+	Even Page Header	Sidhuvud för jämn sida
+	Even Page Footer	Sidfot för jämn sida
+	Odd Page Header	Sidhuvud för udda sida
+	Odd Page Footer	Sidfot för udda sida

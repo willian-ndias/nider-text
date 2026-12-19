@@ -2719,5 +2719,16 @@ preview	Title	Tytuł
 	Researcher needs an online service; WordCraft keeps your documents offline.	Badacz wymaga usługi online; WordCraft przechowuje dokumenty offline.
 	charts and diagrams can't be moved or resized yet	wykresów i diagramów nie można jeszcze przesuwać ani zmieniać ich rozmiaru
 	drop caps can't go in a table	inicjał nie może znajdować się w tabeli
-	page and section breaks go in the main text, not in a header or footer	podziały stron i sekcji umieszcza się w tekście głównym, nie w nagłówku ani stopce
-	a section break can't go in a table or text box; put the caret in the text outside it	podziału sekcji nie można wstawić w tabeli ani polu tekstowym; ustaw kursor w tekście poza nim
+	You're editing the header. Double-click the text or press Esc to go back.	Edytujesz nagłówek. Kliknij dwukrotnie tekst lub naciśnij Esc, aby wrócić.
+	You're editing the footer. Double-click the text or press Esc to go back.	Edytujesz stopkę. Kliknij dwukrotnie tekst lub naciśnij Esc, aby wrócić.
+	Double-click to edit the header.	Kliknij dwukrotnie, aby edytować nagłówek.
+	Double-click to edit the footer.	Kliknij dwukrotnie, aby edytować stopkę.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	Podział sekcji wstawia się w tekście głównym, poza tabelami, polami tekstowymi, nagłówkami i stopkami.
+	Same as Previous	Tak samo jak poprzednie
+	{label} - Section {n}	{label} - Sekcja {n}
+	First Page Header	Nagłówek pierwszej strony
+	First Page Footer	Stopka pierwszej strony
+	Even Page Header	Nagłówek strony parzystej
+	Even Page Footer	Stopka strony parzystej
+	Odd Page Header	Nagłówek strony nieparzystej
+	Odd Page Footer	Stopka strony nieparzystej

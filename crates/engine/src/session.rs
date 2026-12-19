@@ -1045,6 +1045,7 @@ impl Session {
             pending: std::mem::replace(&mut self.pending, u.pending),
             column: std::mem::replace(&mut self.column, u.column),
         };
+        self.leave_untouched_header(&cur.doc, &cur.sel);
         self.redo.push(Arc::new(cur));
         self.touch();
         true
@@ -1064,9 +1065,28 @@ impl Session {
             pending: std::mem::replace(&mut self.pending, u.pending),
             column: std::mem::replace(&mut self.column, u.column),
         };
+        self.leave_untouched_header(&cur.doc, &cur.sel);
         self.history.push(Arc::new(cur));
         self.touch();
         true
+    }
+    /// After Undo or Redo: a step restored with the caret in a header or footer that the step
+    /// itself didn't change sends the caret back to the body (where it was before, else the
+    /// document's start), so Undo never drops the person into a header they didn't touch. A step
+    /// that did change that header or footer keeps the caret in it, as in Word.
+    fn leave_untouched_header(&mut self, before: &Document, before_sel: &Selection) {
+        if !crate::place::place_of(&self.doc, self.sel.focus.story).is_header_footer() {
+            return;
+        }
+        let StoryRef::Part(id) = self.sel.focus.story else { return };
+        if before.parts.get(&id) != self.doc.parts.get(&id) {
+            return;
+        }
+        self.sel = if before_sel.focus.story == StoryRef::Body && before_sel.anchor.story == StoryRef::Body {
+            Selection { anchor: self.doc.clamp(&before_sel.anchor), focus: self.doc.clamp(&before_sel.focus) }
+        } else {
+            Selection::caret(self.doc.start_of(StoryRef::Body))
+        };
     }
     /// Drop history (after open / new).
     pub fn reset_history(&mut self) {

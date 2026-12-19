@@ -395,7 +395,14 @@ pub fn canvas_events(app: &mut WordApp, ctx: &egui::Context) {
                     let _ = app.run("select.range", json!({"anchor": start, "focus": end}));
                     continue;
                 }
-                if key == Key::Escape && matches!(app.session.sel.focus.story, wordcraft_doc::StoryRef::Part(_)) && app.session.sel.is_collapsed() {
+                // Escape leaves a header or footer always, a selection in it included; a note or
+                // comment only with nothing selected.
+                let in_hf = matches!(app.session.caret_place(), wordcraft_engine::CaretPlace::Header | wordcraft_engine::CaretPlace::Footer);
+                if key == Key::Escape
+                    && matches!(app.session.sel.focus.story, wordcraft_doc::StoryRef::Part(_))
+                    && (in_hf || app.session.sel.is_collapsed())
+                {
+                    app.canvas.hf_hint = None;
                     let _ = app.run("insert.closeHeader", json!({}));
                     continue;
                 }

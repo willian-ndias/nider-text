@@ -2319,5 +2319,16 @@
 	Researcher needs an online service; WordCraft keeps your documents offline.	O Pesquisador precisa de um serviço online; o WordCraft mantém seus documentos offline.
 	charts and diagrams can't be moved or resized yet	gráficos e diagramas ainda não podem ser movidos nem redimensionados
 	drop caps can't go in a table	a letra capitular não pode ficar numa tabela
-	page and section breaks go in the main text, not in a header or footer	quebras de página e de seção ficam no texto principal, não no cabeçalho ou rodapé
-	a section break can't go in a table or text box; put the caret in the text outside it	uma quebra de seção não pode ficar numa tabela ou caixa de texto; ponha o cursor no texto fora dela
+	You're editing the header. Double-click the text or press Esc to go back.	Você está editando o cabeçalho. Clique duas vezes no texto ou pressione Esc para voltar.
+	You're editing the footer. Double-click the text or press Esc to go back.	Você está editando o rodapé. Clique duas vezes no texto ou pressione Esc para voltar.
+	Double-click to edit the header.	Clique duas vezes para editar o cabeçalho.
+	Double-click to edit the footer.	Clique duas vezes para editar o rodapé.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	A quebra de seção fica no texto principal, fora de tabelas, caixas de texto, cabeçalhos e rodapés.
+	Same as Previous	Igual ao anterior
+	{label} - Section {n}	{label} - Seção {n}
+	First Page Header	Cabeçalho da primeira página
+	First Page Footer	Rodapé da primeira página
+	Even Page Header	Cabeçalho de página par
+	Even Page Footer	Rodapé de página par
+	Odd Page Header	Cabeçalho de página ímpar
+	Odd Page Footer	Rodapé de página ímpar

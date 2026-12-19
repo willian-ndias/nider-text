@@ -2716,5 +2716,16 @@ template	Letter	Lettre
 	Researcher needs an online service; WordCraft keeps your documents offline.	Le chercheur a besoin d’un service en ligne ; WordCraft garde vos documents hors ligne.
 	charts and diagrams can't be moved or resized yet	les graphiques et diagrammes ne peuvent pas encore être déplacés ni redimensionnés
 	drop caps can't go in a table	une lettrine ne peut pas se trouver dans un tableau
-	page and section breaks go in the main text, not in a header or footer	les sauts de page et de section vont dans le texte principal, pas dans un en-tête ou un pied de page
-	a section break can't go in a table or text box; put the caret in the text outside it	un saut de section ne peut pas aller dans un tableau ou une zone de texte ; placez le curseur dans le texte à l’extérieur
+	You're editing the header. Double-click the text or press Esc to go back.	Vous modifiez l'en-tête. Double-cliquez sur le texte ou appuyez sur Échap pour revenir.
+	You're editing the footer. Double-click the text or press Esc to go back.	Vous modifiez le pied de page. Double-cliquez sur le texte ou appuyez sur Échap pour revenir.
+	Double-click to edit the header.	Double-cliquez pour modifier l'en-tête.
+	Double-click to edit the footer.	Double-cliquez pour modifier le pied de page.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	Un saut de section se place dans le texte principal, hors des tableaux, zones de texte, en-têtes et pieds de page.
+	Same as Previous	Identique au précédent
+	{label} - Section {n}	{label} - Section {n}
+	First Page Header	En-tête de première page
+	First Page Footer	Pied de page de première page
+	Even Page Header	En-tête de page paire
+	Even Page Footer	Pied de page de page paire
+	Odd Page Header	En-tête de page impaire
+	Odd Page Footer	Pied de page de page impaire

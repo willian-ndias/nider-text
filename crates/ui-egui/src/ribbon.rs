@@ -103,8 +103,9 @@ pub fn has_chart_selected(s: &wordcraft_engine::Session) -> bool {
 /// Contextual tabs for the current selection (pure, tested).
 pub fn contextual_tabs(s: &wordcraft_engine::Session) -> Vec<&'static str> {
     let mut tabs = Vec::new();
-    // Editing a header or footer: its own tab, as in Word.
-    if matches!(s.sel.focus.story, wordcraft_doc::StoryRef::Part(_)) {
+    // Editing a header or footer (or a text box in one): its own tab, as in Word. Not in a
+    // footnote, a comment or a text box in the body.
+    if s.caret_place().is_header_footer() {
         tabs.push("Header & Footer");
     }
     if s.sel.focus.path.cell().is_some() {
@@ -673,12 +674,28 @@ fn page_number_format_items(ui: &mut Ui, app: &mut WordApp) {
 }
 
 /// One Layout › Breaks entry: greyed, with the reason in its tooltip, where the break can't go.
-fn break_item(ui: &mut Ui, app: &mut WordApp, label: &str, kind: &str, blocked: Option<&'static str>) {
-    let Some(why) = blocked else {
-        mi(ui, app, label, "layout.break", json!({"kind": kind}));
-        return;
-    };
-    ui.add_enabled(false, egui::Button::new(tl!(label)).min_size(vec2(200.0, 0.0))).on_disabled_hover_text(tl!(why));
+/// An item of the Breaks menu. Never greyed out, wherever the caret is: a break that can't go
+/// where the caret is (a section break in a table, text box, header or footer) says so on the
+/// status line instead of doing nothing.
+/// Layout › Breaks: each item's label and the break it puts in.
+pub(crate) const BREAK_ITEMS: [(&str, &str); 7] = [
+    ("Page", "page"),
+    ("Column", "column"),
+    ("Text Wrapping", "textWrapping"),
+    ("Next Page", "nextPage"),
+    ("Continuous", "continuous"),
+    ("Even Page", "evenPage"),
+    ("Odd Page", "oddPage"),
+];
+
+pub(crate) fn break_item(ui: &mut Ui, app: &mut WordApp, label: &str, kind: &str) {
+    if ui.add(egui::Button::new(tl!(label)).min_size(vec2(200.0, 0.0))).clicked() {
+        if app.run("layout.break", json!({"kind": kind})).is_err() {
+            app.status(tl!("A section break goes in the main text, outside tables, text boxes, headers and footers."));
+        }
+        app.canvas.want_focus = true;
+        ui.close();
+    }
 }
 
 fn header_footer_tab(app: &mut WordApp, ui: &mut Ui) {
@@ -1856,15 +1873,14 @@ fn layout(app: &mut WordApp, ui: &mut Ui) {
         menu_button(ui, app, "columns", Some("Columns"), "Columns", true, "layout.columns", columns_items);
         stack(ui, |ui| {
             menu_button(ui, app, "breaks", Some("Breaks"), "Breaks", false, "layout.break", |ui, app| {
-                let no_page = wordcraft_engine::cmd::page::not_in_header_footer(&app.session);
-                let no_section = wordcraft_engine::cmd::page::section_break_blocked(&app.session);
+                let (page, section) = BREAK_ITEMS.split_at(3);
                 ui.label(egui::RichText::new(tl!("Page Breaks")).strong());
-                break_item(ui, app, "Page", "page", no_page);
-                break_item(ui, app, "Column", "column", None);
-                break_item(ui, app, "Text Wrapping", "textWrapping", None);
+                for (label, kind) in page {
+                    break_item(ui, app, label, kind);
+                }
                 ui.label(egui::RichText::new(tl!("Section Breaks")).strong());
-                for (label, kind) in [("Next Page", "nextPage"), ("Continuous", "continuous"), ("Even Page", "evenPage"), ("Odd Page", "oddPage")] {
-                    break_item(ui, app, label, kind, no_section);
+                for (label, kind) in section {
+                    break_item(ui, app, label, kind);
                 }
             });
             menu_button(ui, app, "lineNumbers", Some("Line Numbers"), "Line Numbers", false, "layout.lineNumbers", |ui, app| {

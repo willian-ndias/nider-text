@@ -2317,5 +2317,16 @@
 	Researcher needs an online service; WordCraft keeps your documents offline.	Istraživač traži onlajn uslugu; WordCraft čuva dokumente van mreže.
 	charts and diagrams can't be moved or resized yet	grafikoni i dijagrami se još ne mogu pomerati niti menjati im veličinu
 	drop caps can't go in a table	inicijal ne može biti u tabeli
-	page and section breaks go in the main text, not in a header or footer	prelomi stranice i odeljka idu u glavni tekst, a ne u zaglavlje ili podnožje
-	a section break can't go in a table or text box; put the caret in the text outside it	prelom odeljka ne može biti u tabeli ili polju za tekst; postavite kursor u tekst van njega
+	You're editing the header. Double-click the text or press Esc to go back.	Uređujete zaglavlje. Dvaput kliknite na tekst ili pritisnite Esc da biste se vratili.
+	You're editing the footer. Double-click the text or press Esc to go back.	Uređujete podnožje. Dvaput kliknite na tekst ili pritisnite Esc da biste se vratili.
+	Double-click to edit the header.	Dvaput kliknite da biste uredili zaglavlje.
+	Double-click to edit the footer.	Dvaput kliknite da biste uredili podnožje.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	Prelom odeljka ide u glavni tekst, van tabela, okvira za tekst, zaglavlja i podnožja.
+	Same as Previous	Isto kao prethodno
+	{label} - Section {n}	{label} - Odeljak {n}
+	First Page Header	Zaglavlje prve stranice
+	First Page Footer	Podnožje prve stranice
+	Even Page Header	Zaglavlje parne stranice
+	Even Page Footer	Podnožje parne stranice
+	Odd Page Header	Zaglavlje neparne stranice
+	Odd Page Footer	Podnožje neparne stranice

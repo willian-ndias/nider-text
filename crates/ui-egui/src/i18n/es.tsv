@@ -2670,5 +2670,16 @@ preview	Title	Título
 	Researcher needs an online service; WordCraft keeps your documents offline.	El investigador necesita un servicio en línea; WordCraft mantiene sus documentos sin conexión.
 	charts and diagrams can't be moved or resized yet	los gráficos y diagramas aún no se pueden mover ni cambiar de tamaño
 	drop caps can't go in a table	una letra capital no puede ir en una tabla
-	page and section breaks go in the main text, not in a header or footer	los saltos de página y de sección van en el texto principal, no en un encabezado o pie de página
-	a section break can't go in a table or text box; put the caret in the text outside it	un salto de sección no puede ir en una tabla o cuadro de texto; ponga el cursor en el texto de fuera
+	You're editing the header. Double-click the text or press Esc to go back.	Está editando el encabezado. Haga doble clic en el texto o presione Esc para volver.
+	You're editing the footer. Double-click the text or press Esc to go back.	Está editando el pie de página. Haga doble clic en el texto o presione Esc para volver.
+	Double-click to edit the header.	Haga doble clic para editar el encabezado.
+	Double-click to edit the footer.	Haga doble clic para editar el pie de página.
+	A section break goes in the main text, outside tables, text boxes, headers and footers.	Un salto de sección va en el texto principal, fuera de tablas, cuadros de texto, encabezados y pies de página.
+	Same as Previous	Igual que el anterior
+	{label} - Section {n}	{label} - Sección {n}
+	First Page Header	Encabezado de primera página
+	First Page Footer	Pie de página de primera página
+	Even Page Header	Encabezado de página par
+	Even Page Footer	Pie de página par
+	Odd Page Header	Encabezado de página impar
+	Odd Page Footer	Pie de página impar

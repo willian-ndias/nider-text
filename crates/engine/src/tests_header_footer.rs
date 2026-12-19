@@ -315,10 +315,28 @@ fn remove_all_headers_and_footers_clears_every_section() {
     }
 }
 
-/// Page and section breaks work wherever the caret is in the main text (a table cell and a
-/// selection included); in a header they say why not instead of failing quietly.
+/// The breaks are never greyed out: no command behind the Breaks menu, Insert › Page Break or
+/// Ctrl+Enter is disabled, in a new document or anywhere else (the caret's place is no lock).
 #[test]
-fn breaks_run_in_the_body_in_tables_selections_and_say_why_not_in_headers() {
+fn break_commands_are_never_disabled() {
+    let ids = ["layout.break", "insert.pageBreak", "text.pageBreak", "text.columnBreak", "insert.blankPage"];
+    let enabled = |s: &Session| ids.iter().filter(|id| s.registry.get(id).is_none_or(|c| (c.enabled)(s).is_some())).copied().collect::<Vec<_>>();
+    let mut s = Session::new(wordcraft_doc::Document::new());
+    run(&mut s, "file.new", json!({}));
+    assert_eq!(enabled(&s), Vec::<&str>::new(), "new document");
+    run(&mut s, "insert.editHeader", json!({}));
+    assert_eq!(enabled(&s), Vec::<&str>::new(), "in a header");
+    run(&mut s, "insert.editFooter", json!({}));
+    assert_eq!(enabled(&s), Vec::<&str>::new(), "in a footer");
+    run(&mut s, "insert.closeHeader", json!({}));
+    run(&mut s, "references.footnote", json!({}));
+    assert_eq!(enabled(&s), Vec::<&str>::new(), "in a footnote");
+}
+
+/// Page and section breaks work wherever the caret is in the main text (a table cell and a
+/// selection included), and a page break goes in wherever the caret is, a header included.
+#[test]
+fn breaks_run_in_the_body_in_tables_and_selections() {
     let kinds = ["page", "column", "textWrapping", "nextPage", "continuous", "evenPage", "oddPage"];
     for kind in kinds {
         let mut s = Session::new(wordcraft_doc::Document::new());
@@ -330,23 +348,52 @@ fn breaks_run_in_the_body_in_tables_selections_and_say_why_not_in_headers() {
         let mut s = Session::new(wordcraft_doc::Document::new());
         run(&mut s, "text.insert", json!({"text": "abc"}));
         assert!(s.run(id, &json!({})).is_ok(), "{id}");
+        assert_eq!(s.layout().pages.len(), 2, "{id} starts a new page");
     }
-    // Inside a table cell: the page break goes in; a section break is blocked with a reason.
+    // A new document: the break makes page 2 and the section break section 2.
+    let mut s = Session::new(wordcraft_doc::Document::new());
+    run(&mut s, "file.new", json!({}));
+    run(&mut s, "text.insert", json!({"text": "One"}));
+    run(&mut s, "layout.break", json!({"kind": "page"}));
+    assert_eq!(s.layout().pages.len(), 2);
+    run(&mut s, "layout.break", json!({"kind": "nextPage"}));
+    assert_eq!(s.doc.sections().len(), 2);
+    // Inside a table cell: the page break goes in; a section break can't split a table.
     let mut s = Session::new(wordcraft_doc::Document::new());
     run(&mut s, "insert.table", json!({"rows": 2, "cols": 2}));
     assert!(s.run("layout.break", &json!({"kind": "page"})).is_ok(), "page break in a cell");
-    assert!(crate::cmd::page::section_break_blocked(&s).is_some());
     assert!(s.run("layout.break", &json!({"kind": "nextPage"})).is_err());
-    // In a header: both are blocked, with the reason; nothing lands in the header.
+    // In a header the page break is not locked either.
     let mut s = Session::new(wordcraft_doc::Document::new());
     run(&mut s, "insert.editHeader", json!({}));
     for id in ["insert.pageBreak", "text.pageBreak"] {
-        assert!(matches!(s.run(id, &json!({})), Err(crate::CmdError::Disabled(_))), "{id} in a header");
+        assert!(s.run(id, &json!({})).is_ok(), "{id} in a header");
     }
-    assert!(crate::cmd::page::section_break_blocked(&s).is_some());
-    assert!(s.run("layout.break", &json!({"kind": "nextPage"})).is_err());
-    // Back in the body they work again.
     run(&mut s, "insert.closeHeader", json!({}));
-    assert!(crate::cmd::page::section_break_blocked(&s).is_none());
+    assert_eq!(s.caret_place(), crate::CaretPlace::Body);
     assert!(s.run("insert.pageBreak", &json!({})).is_ok());
+}
+
+/// Undo never drops the caret into a header or footer that the undone step didn't change: it
+/// goes back to the body. Undoing typing in the header keeps it there, as in Word.
+#[test]
+fn undo_leaves_the_caret_in_a_header_only_when_the_header_changed() {
+    let mut s = Session::new(wordcraft_doc::Document::from_text("Body text"));
+    run(&mut s, "insert.editHeader", json!({}));
+    run(&mut s, "text.insert", json!({"text": "Top"}));
+    // A step taken from the header that changes the section, not the header's text.
+    run(&mut s, "layout.differentOddEven", json!({"value": true}));
+    run(&mut s, "insert.closeHeader", json!({}));
+    run(&mut s, "text.insert", json!({"text": "more "}));
+    run(&mut s, "edit.undo", json!({}));
+    assert_eq!(s.caret_place(), crate::CaretPlace::Body, "undoing body typing");
+    run(&mut s, "edit.undo", json!({}));
+    assert_eq!(s.caret_place(), crate::CaretPlace::Body, "the header didn't change: the caret stays in the body");
+    assert!(!s.doc.settings.even_odd_headers);
+    run(&mut s, "edit.undo", json!({}));
+    assert_eq!(s.caret_place(), crate::CaretPlace::Header, "undoing the header's own typing goes back into it");
+    run(&mut s, "edit.redo", json!({}));
+    run(&mut s, "edit.redo", json!({}));
+    assert_eq!(s.caret_place(), crate::CaretPlace::Body, "redoing the section change doesn't go into the untouched header");
+    assert!(s.doc.settings.even_odd_headers);
 }
